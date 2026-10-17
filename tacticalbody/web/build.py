@@ -22,7 +22,7 @@ css = (src / "style.css").read_text()
 data = (src / "data.js").read_text()
 engine = (src / "engine.js").read_text()
 ui = (src / "ui.js").read_text()
-globals_js = "Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE,SESSION_INFO,WARMUP,COOLDOWN,MOBILITY_FLOW,SWAPS,AREA_NAMES,FOODS,HABITS,PARQ,RED_FLAGS_AE,RED_FLAGS_111,RED_FLAGS_GP});"
+globals_js = "Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE,SESSION_INFO,WARMUP,COOLDOWN,MOBILITY_FLOW,SWAPS,AREA_NAMES,FOODS,HABITS,PARQ,RED_FLAGS_AE,RED_FLAGS_111,RED_FLAGS_GP,VIDEO_Q});"
 
 html = f"""<!doctype html>
 <html lang="en-GB">

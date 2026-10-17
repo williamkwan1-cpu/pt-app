@@ -38,7 +38,7 @@ function dayNow() { return E.currentDay(db.records, db.block); }
 function sessionFor(day, extra) {
   const c = todayCheckin();
   const mode = c ? E.readiness(c).mode : "full";
-  return E.buildSession(day, Object.assign({ prog: progOrDefault(), limits: db.limits, mode }, extra || {}));
+  return E.buildSession(day, Object.assign({ prog: progOrDefault(), limits: db.limits, mode, restLong: !!db.profile.restLong }, extra || {}));
 }
 function doneToday() { return db.records.some(r => r.date === dateKey() && r.status === "done"); }
 function weekMinutes() {
@@ -132,6 +132,7 @@ function readProfileForm() {
   num("p-gweight", v => p.goalWeightKg = v);
   if ($("p-es") && $("p-es").value) p.eatStart = $("p-es").value;
   if ($("p-ee") && $("p-ee").value) p.eatEnd = $("p-ee").value;
+  if ($("p-rest")) p.restLong = $("p-rest").value === "long";
 }
 
 /* ---------- TODAY ---------- */
@@ -279,7 +280,9 @@ function viewProfile() {
     <div class="field"><label for="p-gweight">Weight checkpoint (kg)</label><input id="p-gweight" type="number" step="0.5" value="${p.goalWeightKg}"></div>
     <div class="field"><label for="p-es">First meal</label><input id="p-es" type="time" value="${p.eatStart}"></div>
     <div class="field"><label for="p-ee">Kitchen closes</label><input id="p-ee" type="time" value="${p.eatEnd}"></div>
-  </div><button class="btn primary" data-act="profile-save">Save</button>
+  </div>
+  <div class="field"><label for="p-rest">Rest between exercises</label><select id="p-rest"><option value="std" ${p.restLong ? "" : "selected"}>Standard: 35–45 s, 60 s between rounds</option><option value="long" ${p.restLong ? "selected" : ""}>Longer: 75 s, 90 s between rounds</option></select></div>
+  <button class="btn primary" data-act="profile-save">Save</button>
   <p class="small muted">Weight and waist update from your weekly measure-in on the Progress tab. Current: BMI ${t.bmi}, waist-to-height ${t.whtr}, ~${t.kcal.toLocaleString("en-GB")} kcal and ${t.protein} g protein a day.</p></div>
   <div class="card"><h3>Safety</h3><p class="small muted">Stop and get help if you have chest pain, severe breathlessness, dizziness or faintness during exercise.</p><button class="btn" data-act="redflags">Back pain: when to get help</button></div>
   <div class="card"><h3>Back up your data</h3><p class="small muted">Copy this code and keep it somewhere safe (for example email it to yourself). Paste it back here to restore.</p>
@@ -358,6 +361,10 @@ function beginStep(i) {
   beep(st.phase === "rest" ? 520 : st.phase === "work" || st.phase === "test" ? 990 : 760, 0.3); buzz(st.phase === "rest" ? 120 : [80, 60, 80]);
   drawMission();
 }
+function watchUrl(id) {
+  const q = (window.VIDEO_Q && window.VIDEO_Q[id]) || window.EX[id].n;
+  return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q + " proper form");
+}
 function nextExName(from) { for (let j = from; j < R.steps.length; j++) { const s = R.steps[j]; if (s.exId && s.phase !== "rest") return window.EX[s.exId].n; } return null; }
 function drawMission() {
   const st = curStep(); const e = st.exId ? window.EX[st.exId] : null;
@@ -391,6 +398,7 @@ function drawMission() {
       ${center}
       <div class="exname">${esc(title)}</div>
       <p class="cue">${esc(cue)}</p>
+      ${!isRest && st.phase !== "walk" ? `<a class="linkbtn" id="m-watch" href="${watchUrl(st.exId)}" target="_blank" rel="noopener">Watch how ↗</a>` : ""}
       ${canEasier ? `<button class="linkbtn" data-act="easier">Too hard? Switch to an easier version</button>` : ""}
       <div class="next">${nxt ? `Up next: <b>${esc(nxt)}</b>` : "Last one"}</div>
     </div>
@@ -438,7 +446,7 @@ function togglePause() {
 function makeEasier() {
   const st = curStep(); if (!st.fam) return;
   R.easier[st.fam] = (R.easier[st.fam] || 0) + 1;
-  const rebuilt = E.buildSession(R.day, { prog: progOrDefault(), limits: db.limits, mode: R.sess.mode, easier: R.easier });
+  const rebuilt = E.buildSession(R.day, { prog: progOrDefault(), limits: db.limits, mode: R.sess.mode, easier: R.easier, restLong: !!db.profile.restLong });
   if (rebuilt.steps.length === R.steps.length) {
     for (let j = R.idx; j < R.steps.length; j++) R.steps[j] = rebuilt.steps[j];
     R.sess.easierUsed = Object.assign(R.sess.easierUsed || {}, { [st.fam]: true });

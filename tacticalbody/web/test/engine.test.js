@@ -162,3 +162,32 @@ t("currentDay counts only counted records in the block", () => {
 });
 
 console.log(`\n${n} tests passed`);
+
+t("v1.1: calf raises in A, floor Y-T raises in B, reverse lunge on legs ladder", () => {
+  const a = E.buildSession(2, { prog, limits: [], mode: "full" });
+  const b = E.buildSession(4, { prog, limits: [], mode: "full" });
+  assert.ok(a.steps.some(s => s.exId === "calf" && s.target === 15));
+  assert.ok(b.steps.some(s => s.exId === "ytraise" && s.target === 10 && !s.perSide));
+  assert.ok(!JSON.stringify(D.EX).includes("bagrow") && !/bottle|rucksack|shopping bag/i.test(JSON.stringify(D.EX)));
+  assert.deepStrictEqual(D.LADDERS.legs, ["legs_sts", "legs_chair", "legs_air", "legs_split", "legs_lunge", "legs_tempo"]);
+  assert.ok(!a.debrief.includes("calf") && !b.debrief.includes("ytraise"));
+});
+
+t("v1.1: shoulder limitation drops Y-T raises; longer rests option", () => {
+  const b = E.buildSession(4, { prog, limits: [{ area: "shoulders", severity: 2, active: true }], mode: "full" });
+  assert.ok(!b.steps.some(s => s.exId === "ytraise"));
+  const std = E.buildSession(9, { prog, limits: [], mode: "full" });
+  const lng = E.buildSession(9, { prog, limits: [], mode: "full", restLong: true });
+  const rests = s => s.steps.filter(x => x.phase === "rest").map(x => x.secs);
+  assert.ok(rests(std).includes(40) && rests(std).includes(60));
+  assert.ok(rests(lng).includes(75) && rests(lng).includes(90) && !rests(lng).includes(40));
+  assert.ok(lng.estMins > std.estMins);
+});
+
+t("every exercise used in sessions has a video search phrase", () => {
+  const used = new Set();
+  for (let d = 1; d <= 28; d++) for (const mode of ["full", "light", "recovery"]) E.buildSession(d, { prog, limits: [], mode }).steps.forEach(s => s.exId && used.add(s.exId));
+  for (const f in D.LADDERS) D.LADDERS[f].forEach(id => used.add(id));
+  const missing = [...used].filter(id => !["walk", "walk_long"].includes(id) && !D.VIDEO_Q[id]);
+  assert.deepStrictEqual(missing, []);
+});

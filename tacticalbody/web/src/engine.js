@@ -135,13 +135,18 @@
     }
     const steps = [];
     const debrief = [];
+    const restBetween = ctx.restLong ? 75 : W.rest;
+    const restRound = ctx.restLong ? 90 : ROUND_REST;
     const rest = (secs) => ({ kind: "timed", exId: null, secs, phase: "rest" });
     const light = mode === "light";
 
     if (type === "A" || type === "B") {
       const rounds = Math.max(1, W.rounds - (light ? 1 : 0));
-      const slots = type === "A" ? ["push", "legs", "deadbug", "side"] : ["pull", "push", "birddog", "front"];
-      const picks = slots.map(s => LADDERS[s] ? exerciseFor(s, ctx.prog, ctx.limits, ctx.easier) : { exId: s, target: EX[s].fixed, fam: null, progresses: false });
+      const slots = type === "A" ? ["push", "legs", "deadbug", "side", "calf"] : ["pull", "push", "birddog", "front", "ytraise"];
+      const limited = id => (ctx.limits || []).some(l => l.active && (EX[id].stress || []).includes(l.area));
+      const picks = slots
+        .map(s => LADDERS[s] ? exerciseFor(s, ctx.prog, ctx.limits, ctx.easier) : (limited(s) ? null : { exId: s, target: EX[s].fixed, fam: null, progresses: false }))
+        .filter(Boolean);
       picks.forEach(p => { if (p.fam && p.progresses && !debrief.includes(p.fam)) debrief.push(p.fam); });
       steps.push(...timed(WARMUP, "warm"));
       for (let r = 1; r <= rounds; r++) {
@@ -153,15 +158,15 @@
               : { kind: "reps", exId: p.exId, fam: null, target: p.target, perSide: !!e.perSide, round: r, rounds, phase: "work" });
           } else steps.push(workStep(p, r, rounds, mode));
           const lastInRound = i === picks.length - 1;
-          if (!lastInRound) steps.push(rest(W.rest));
-          else if (r < rounds) steps.push({ kind: "timed", exId: null, secs: ROUND_REST, phase: "rest", long: true });
+          if (!lastInRound) steps.push(rest(restBetween));
+          else if (r < rounds) steps.push({ kind: "timed", exId: null, secs: restRound, phase: "rest", long: true });
         });
       }
-      if (type === "B") { steps.push(rest(W.rest)); steps.push({ kind: "reps", exId: "bridge", fam: null, target: 15, phase: "work" }); }
+      if (type === "B") { steps.push(rest(restBetween)); steps.push({ kind: "reps", exId: "bridge", fam: null, target: 15, phase: "work" }); }
       if (!light) {
         // 4-minute low-impact burn finisher: 30 s on, no rest, alternating moves
         const kneeLimit = (ctx.limits || []).some(l => l.active && l.area === "knees");
-        steps.push(rest(W.rest));
+        steps.push(rest(restBetween));
         for (let i = 0; i < 8; i++) steps.push({ kind: "timed", exId: (i % 2 === 0 || kneeLimit) ? "march_fast" : "reach_squat", secs: 30, phase: "work", finisher: true });
       }
       steps.push(...timed(COOLDOWN, "cool"));

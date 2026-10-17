@@ -210,7 +210,8 @@ const EX = {
   legs_chair: { n: "Chair squat", fam: "legs", lvl: 2, m: "reps", cue: "Sit back until you lightly touch the chair, then stand. Don't flop down.", stress: ["knees"] },
   legs_air:   { n: "Air squat", fam: "legs", lvl: 3, m: "reps", cue: "Hips back and down to thighs parallel, heels flat, chest up.", stress: ["knees"] },
   legs_split: { n: "Split squat", fam: "legs", lvl: 4, m: "reps", perSide: true, cue: "Staggered stance, hand on a wall. Lower the back knee towards the floor. Reps are per side.", stress: ["knees"] },
-  legs_tempo: { n: "Slow squat", fam: "legs", lvl: 5, m: "reps", cue: "3 seconds down, pause at the bottom, stand up.", stress: ["knees"] },
+  legs_lunge: { n: "Reverse lunge", fam: "legs", lvl: 5, m: "reps", perSide: true, cue: "Hold the stair rail or a wall. Step one foot back and lower the back knee towards the floor, front knee over the ankle. Push through the front heel to stand. Reps per side.", stress: ["knees"] },
+  legs_tempo: { n: "Slow squat", fam: "legs", lvl: 6, m: "reps", cue: "3 seconds down, pause at the bottom, stand up.", stress: ["knees"] },
 
   /* ---- core: front hold ladder ---- */
   front_knee:  { n: "Knee plank", fam: "front", lvl: 1, m: "hold", cue: "Forearms and knees down, straight line knees to head. Brace like you're about to be poked in the stomach.", stress: ["shoulders"] },
@@ -224,6 +225,8 @@ const EX = {
   /* ---- core: fixed back-friendly moves ---- */
   deadbug: { n: "Dead bug", m: "reps", perSide: true, fixed: 8, cue: "On your back, arms up, knees over hips. Lower opposite arm and leg slowly, lower back pressed down. Reps per side." },
   birddog: { n: "Bird dog", m: "reps", perSide: true, fixed: 8, cue: "On hands and knees. Reach opposite arm and leg long, hold 2 seconds, keep the back flat. Reps per side." },
+  calf:    { n: "Calf raise", m: "reps", fixed: 15, cue: "Stand tall, fingertips on a wall for balance. Rise as high as you can, pause, lower slowly. Harder: do it on the bottom stair so your heels drop below the step.", stress: [] },
+  ytraise: { n: "Floor Y-T raises", m: "reps", fixed: 10, cue: "Lie face down, forehead resting on a folded towel. Lift both arms into a Y, lower, then out to a T, lower. That's one rep. Squeeze the shoulder blades, keep your chest and legs on the floor so the back stays neutral.", stress: ["shoulders"] },
   bridge:  { n: "Glute bridge", m: "reps", fixed: 12, cue: "On your back, feet flat. Drive through the heels, squeeze glutes at the top, lower slowly.", stress: [] },
 
   /* ---- conditioning (low impact) ---- */
@@ -232,7 +235,7 @@ const EX = {
 
   /* ---- walking ---- */
   walk:      { n: "Brisk walk", m: "secs", cue: "Walk fast enough that you can talk but not sing. Stand tall, swing the arms." },
-  walk_long: { n: "Long brisk walk", m: "secs", cue: "Steady brisk pace. From week 3 you can add a backpack with 3–5 kg (water bottles or books)." },
+  walk_long: { n: "Long brisk walk", m: "secs", cue: "Steady brisk pace. From week 3, pick a route with a hill or two to raise the effort." },
 
   /* ---- mobility / cool-down ---- */
   hipflexor:  { n: "Hip flexor stretch", m: "secs", cue: "Half-kneeling, tuck the pelvis and shift forward gently. Switch sides halfway." },
@@ -249,11 +252,27 @@ const EX = {
   test_plank:   { n: "Test: plank hold", m: "test", unit: "secs", countUp: true, cue: "Front plank on forearms. Start the clock, hold with good form, stop when your hips sag or back complains." }
 };
 
+/* YouTube search phrases for "Watch how"; anything not listed searches by its name */
+const VIDEO_Q = {
+  push_wall: "wall push up", push_worktop: "incline push up kitchen counter", push_stairs: "incline push up on stairs",
+  push_knee: "knee push up", push_full: "push up", push_tempo: "slow tempo push up",
+  pull_door1: "doorframe row", pull_door2: "doorframe row", pull_door3: "doorframe row slow", pull_door4: "single arm doorframe row",
+  legs_sts: "sit to stand exercise", legs_chair: "box squat to chair", legs_air: "bodyweight squat", legs_split: "split squat bodyweight",
+  legs_lunge: "reverse lunge", legs_tempo: "tempo bodyweight squat", front_knee: "knee plank", front_plank: "forearm plank",
+  front_taps: "plank shoulder taps", side_knee: "modified side plank knees", side_full: "side plank",
+  deadbug: "dead bug exercise", birddog: "bird dog exercise", bridge: "glute bridge", calf: "standing calf raise bodyweight",
+  ytraise: "prone Y T raise", march_fast: "fast march in place exercise", reach_squat: "squat to overhead reach",
+  march: "march on the spot warm up", catcow: "cat cow stretch", hipcircles: "standing hip circles", openbook: "open book stretch",
+  armcircles: "arm circles warm up", hipflexor: "half kneeling hip flexor stretch", hamstring: "towel hamstring stretch lying",
+  chest: "doorway chest stretch", threadneedle: "thread the needle stretch", kneehug: "knees to chest stretch", childs: "child's pose",
+  test_worktop: "incline push up kitchen counter", test_full: "push up", test_sts: "sit to stand exercise", test_plank: "forearm plank"
+};
+
 /* Ladders in order, used by the progression engine */
 const LADDERS = {
   push:  ["push_wall", "push_worktop", "push_stairs", "push_knee", "push_full", "push_tempo"],
   pull:  ["pull_door1", "pull_door2", "pull_door3", "pull_door4"],
-  legs:  ["legs_sts", "legs_chair", "legs_air", "legs_split", "legs_tempo"],
+  legs:  ["legs_sts", "legs_chair", "legs_air", "legs_split", "legs_lunge", "legs_tempo"],
   front: ["front_knee", "front_plank", "front_taps"],
   side:  ["side_knee", "side_full"]
 };
@@ -280,7 +299,7 @@ const CYCLE = ["A", "WALK", "B", "WALK", "C", "LONG", "MOB"];
 const SESSION_INFO = {
   TEST: { name: "Fitness test", short: "Test" },
   A:    { name: "Strength A · push and legs", short: "Strength A" },
-  B:    { name: "Strength B · pull and legs", short: "Strength B" },
+  B:    { name: "Strength B · pull and push", short: "Strength B" },
   C:    { name: "PT circuit", short: "Circuit" },
   WALK: { name: "Brisk walk and mobility", short: "Walk" },
   LONG: { name: "Long walk", short: "Long walk" },
@@ -362,9 +381,9 @@ const RED_FLAGS_GP = [
   "It's coming from the top of your back, between the shoulders"
 ];
 
-if (typeof module !== "undefined") module.exports = { EX, LADDERS, FAMILY_NAMES, LEVEL_RULES, WEEKS, ROUND_REST, CYCLE, SESSION_INFO, WARMUP, COOLDOWN, MOBILITY_FLOW, SWAPS, AREA_NAMES, FOODS, HABITS, PARQ, RED_FLAGS_AE, RED_FLAGS_111, RED_FLAGS_GP };
+if (typeof module !== "undefined") module.exports = { EX, LADDERS, FAMILY_NAMES, LEVEL_RULES, WEEKS, ROUND_REST, CYCLE, SESSION_INFO, WARMUP, COOLDOWN, MOBILITY_FLOW, SWAPS, AREA_NAMES, FOODS, HABITS, PARQ, RED_FLAGS_AE, RED_FLAGS_111, RED_FLAGS_GP, VIDEO_Q };
 
-Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE,SESSION_INFO,WARMUP,COOLDOWN,MOBILITY_FLOW,SWAPS,AREA_NAMES,FOODS,HABITS,PARQ,RED_FLAGS_AE,RED_FLAGS_111,RED_FLAGS_GP});
+Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE,SESSION_INFO,WARMUP,COOLDOWN,MOBILITY_FLOW,SWAPS,AREA_NAMES,FOODS,HABITS,PARQ,RED_FLAGS_AE,RED_FLAGS_111,RED_FLAGS_GP,VIDEO_Q});
 </script>
 <script>
 /* TacticalBody — progression engine. Pure functions, no DOM. */
@@ -504,13 +523,18 @@ Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE
     }
     const steps = [];
     const debrief = [];
+    const restBetween = ctx.restLong ? 75 : W.rest;
+    const restRound = ctx.restLong ? 90 : ROUND_REST;
     const rest = (secs) => ({ kind: "timed", exId: null, secs, phase: "rest" });
     const light = mode === "light";
 
     if (type === "A" || type === "B") {
       const rounds = Math.max(1, W.rounds - (light ? 1 : 0));
-      const slots = type === "A" ? ["push", "legs", "deadbug", "side"] : ["pull", "push", "birddog", "front"];
-      const picks = slots.map(s => LADDERS[s] ? exerciseFor(s, ctx.prog, ctx.limits, ctx.easier) : { exId: s, target: EX[s].fixed, fam: null, progresses: false });
+      const slots = type === "A" ? ["push", "legs", "deadbug", "side", "calf"] : ["pull", "push", "birddog", "front", "ytraise"];
+      const limited = id => (ctx.limits || []).some(l => l.active && (EX[id].stress || []).includes(l.area));
+      const picks = slots
+        .map(s => LADDERS[s] ? exerciseFor(s, ctx.prog, ctx.limits, ctx.easier) : (limited(s) ? null : { exId: s, target: EX[s].fixed, fam: null, progresses: false }))
+        .filter(Boolean);
       picks.forEach(p => { if (p.fam && p.progresses && !debrief.includes(p.fam)) debrief.push(p.fam); });
       steps.push(...timed(WARMUP, "warm"));
       for (let r = 1; r <= rounds; r++) {
@@ -522,15 +546,15 @@ Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE
               : { kind: "reps", exId: p.exId, fam: null, target: p.target, perSide: !!e.perSide, round: r, rounds, phase: "work" });
           } else steps.push(workStep(p, r, rounds, mode));
           const lastInRound = i === picks.length - 1;
-          if (!lastInRound) steps.push(rest(W.rest));
-          else if (r < rounds) steps.push({ kind: "timed", exId: null, secs: ROUND_REST, phase: "rest", long: true });
+          if (!lastInRound) steps.push(rest(restBetween));
+          else if (r < rounds) steps.push({ kind: "timed", exId: null, secs: restRound, phase: "rest", long: true });
         });
       }
-      if (type === "B") { steps.push(rest(W.rest)); steps.push({ kind: "reps", exId: "bridge", fam: null, target: 15, phase: "work" }); }
+      if (type === "B") { steps.push(rest(restBetween)); steps.push({ kind: "reps", exId: "bridge", fam: null, target: 15, phase: "work" }); }
       if (!light) {
         // 4-minute low-impact burn finisher: 30 s on, no rest, alternating moves
         const kneeLimit = (ctx.limits || []).some(l => l.active && l.area === "knees");
-        steps.push(rest(W.rest));
+        steps.push(rest(restBetween));
         for (let i = 0; i < 8; i++) steps.push({ kind: "timed", exId: (i % 2 === 0 || kneeLimit) ? "march_fast" : "reach_squat", secs: 30, phase: "work", finisher: true });
       }
       steps.push(...timed(COOLDOWN, "cool"));
@@ -688,7 +712,7 @@ function dayNow() { return E.currentDay(db.records, db.block); }
 function sessionFor(day, extra) {
   const c = todayCheckin();
   const mode = c ? E.readiness(c).mode : "full";
-  return E.buildSession(day, Object.assign({ prog: progOrDefault(), limits: db.limits, mode }, extra || {}));
+  return E.buildSession(day, Object.assign({ prog: progOrDefault(), limits: db.limits, mode, restLong: !!db.profile.restLong }, extra || {}));
 }
 function doneToday() { return db.records.some(r => r.date === dateKey() && r.status === "done"); }
 function weekMinutes() {
@@ -782,6 +806,7 @@ function readProfileForm() {
   num("p-gweight", v => p.goalWeightKg = v);
   if ($("p-es") && $("p-es").value) p.eatStart = $("p-es").value;
   if ($("p-ee") && $("p-ee").value) p.eatEnd = $("p-ee").value;
+  if ($("p-rest")) p.restLong = $("p-rest").value === "long";
 }
 
 /* ---------- TODAY ---------- */
@@ -929,7 +954,9 @@ function viewProfile() {
     <div class="field"><label for="p-gweight">Weight checkpoint (kg)</label><input id="p-gweight" type="number" step="0.5" value="${p.goalWeightKg}"></div>
     <div class="field"><label for="p-es">First meal</label><input id="p-es" type="time" value="${p.eatStart}"></div>
     <div class="field"><label for="p-ee">Kitchen closes</label><input id="p-ee" type="time" value="${p.eatEnd}"></div>
-  </div><button class="btn primary" data-act="profile-save">Save</button>
+  </div>
+  <div class="field"><label for="p-rest">Rest between exercises</label><select id="p-rest"><option value="std" ${p.restLong ? "" : "selected"}>Standard: 35–45 s, 60 s between rounds</option><option value="long" ${p.restLong ? "selected" : ""}>Longer: 75 s, 90 s between rounds</option></select></div>
+  <button class="btn primary" data-act="profile-save">Save</button>
   <p class="small muted">Weight and waist update from your weekly measure-in on the Progress tab. Current: BMI ${t.bmi}, waist-to-height ${t.whtr}, ~${t.kcal.toLocaleString("en-GB")} kcal and ${t.protein} g protein a day.</p></div>
   <div class="card"><h3>Safety</h3><p class="small muted">Stop and get help if you have chest pain, severe breathlessness, dizziness or faintness during exercise.</p><button class="btn" data-act="redflags">Back pain: when to get help</button></div>
   <div class="card"><h3>Back up your data</h3><p class="small muted">Copy this code and keep it somewhere safe (for example email it to yourself). Paste it back here to restore.</p>
@@ -1008,6 +1035,10 @@ function beginStep(i) {
   beep(st.phase === "rest" ? 520 : st.phase === "work" || st.phase === "test" ? 990 : 760, 0.3); buzz(st.phase === "rest" ? 120 : [80, 60, 80]);
   drawMission();
 }
+function watchUrl(id) {
+  const q = (window.VIDEO_Q && window.VIDEO_Q[id]) || window.EX[id].n;
+  return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q + " proper form");
+}
 function nextExName(from) { for (let j = from; j < R.steps.length; j++) { const s = R.steps[j]; if (s.exId && s.phase !== "rest") return window.EX[s.exId].n; } return null; }
 function drawMission() {
   const st = curStep(); const e = st.exId ? window.EX[st.exId] : null;
@@ -1041,6 +1072,7 @@ function drawMission() {
       ${center}
       <div class="exname">${esc(title)}</div>
       <p class="cue">${esc(cue)}</p>
+      ${!isRest && st.phase !== "walk" ? `<a class="linkbtn" id="m-watch" href="${watchUrl(st.exId)}" target="_blank" rel="noopener">Watch how ↗</a>` : ""}
       ${canEasier ? `<button class="linkbtn" data-act="easier">Too hard? Switch to an easier version</button>` : ""}
       <div class="next">${nxt ? `Up next: <b>${esc(nxt)}</b>` : "Last one"}</div>
     </div>
@@ -1088,7 +1120,7 @@ function togglePause() {
 function makeEasier() {
   const st = curStep(); if (!st.fam) return;
   R.easier[st.fam] = (R.easier[st.fam] || 0) + 1;
-  const rebuilt = E.buildSession(R.day, { prog: progOrDefault(), limits: db.limits, mode: R.sess.mode, easier: R.easier });
+  const rebuilt = E.buildSession(R.day, { prog: progOrDefault(), limits: db.limits, mode: R.sess.mode, easier: R.easier, restLong: !!db.profile.restLong });
   if (rebuilt.steps.length === R.steps.length) {
     for (let j = R.idx; j < R.steps.length; j++) R.steps[j] = rebuilt.steps[j];
     R.sess.easierUsed = Object.assign(R.sess.easierUsed || {}, { [st.fam]: true });

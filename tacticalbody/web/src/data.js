@@ -28,7 +28,8 @@ const EX = {
   legs_chair: { n: "Chair squat", fam: "legs", lvl: 2, m: "reps", cue: "Sit back until you lightly touch the chair, then stand. Don't flop down.", stress: ["knees"] },
   legs_air:   { n: "Air squat", fam: "legs", lvl: 3, m: "reps", cue: "Hips back and down to thighs parallel, heels flat, chest up.", stress: ["knees"] },
   legs_split: { n: "Split squat", fam: "legs", lvl: 4, m: "reps", perSide: true, cue: "Staggered stance, hand on a wall. Lower the back knee towards the floor. Reps are per side.", stress: ["knees"] },
-  legs_tempo: { n: "Slow squat", fam: "legs", lvl: 5, m: "reps", cue: "3 seconds down, pause at the bottom, stand up.", stress: ["knees"] },
+  legs_lunge: { n: "Reverse lunge", fam: "legs", lvl: 5, m: "reps", perSide: true, cue: "Hold the stair rail or a wall. Step one foot back and lower the back knee towards the floor, front knee over the ankle. Push through the front heel to stand. Reps per side.", stress: ["knees"] },
+  legs_tempo: { n: "Slow squat", fam: "legs", lvl: 6, m: "reps", cue: "3 seconds down, pause at the bottom, stand up.", stress: ["knees"] },
 
   /* ---- core: front hold ladder ---- */
   front_knee:  { n: "Knee plank", fam: "front", lvl: 1, m: "hold", cue: "Forearms and knees down, straight line knees to head. Brace like you're about to be poked in the stomach.", stress: ["shoulders"] },
@@ -42,6 +43,8 @@ const EX = {
   /* ---- core: fixed back-friendly moves ---- */
   deadbug: { n: "Dead bug", m: "reps", perSide: true, fixed: 8, cue: "On your back, arms up, knees over hips. Lower opposite arm and leg slowly, lower back pressed down. Reps per side." },
   birddog: { n: "Bird dog", m: "reps", perSide: true, fixed: 8, cue: "On hands and knees. Reach opposite arm and leg long, hold 2 seconds, keep the back flat. Reps per side." },
+  calf:    { n: "Calf raise", m: "reps", fixed: 15, cue: "Stand tall, fingertips on a wall for balance. Rise as high as you can, pause, lower slowly. Harder: do it on the bottom stair so your heels drop below the step.", stress: [] },
+  ytraise: { n: "Floor Y-T raises", m: "reps", fixed: 10, cue: "Lie face down, forehead resting on a folded towel. Lift both arms into a Y, lower, then out to a T, lower. That's one rep. Squeeze the shoulder blades, keep your chest and legs on the floor so the back stays neutral.", stress: ["shoulders"] },
   bridge:  { n: "Glute bridge", m: "reps", fixed: 12, cue: "On your back, feet flat. Drive through the heels, squeeze glutes at the top, lower slowly.", stress: [] },
 
   /* ---- conditioning (low impact) ---- */
@@ -50,7 +53,7 @@ const EX = {
 
   /* ---- walking ---- */
   walk:      { n: "Brisk walk", m: "secs", cue: "Walk fast enough that you can talk but not sing. Stand tall, swing the arms." },
-  walk_long: { n: "Long brisk walk", m: "secs", cue: "Steady brisk pace. From week 3 you can add a backpack with 3–5 kg (water bottles or books)." },
+  walk_long: { n: "Long brisk walk", m: "secs", cue: "Steady brisk pace. From week 3, pick a route with a hill or two to raise the effort." },
 
   /* ---- mobility / cool-down ---- */
   hipflexor:  { n: "Hip flexor stretch", m: "secs", cue: "Half-kneeling, tuck the pelvis and shift forward gently. Switch sides halfway." },
@@ -67,11 +70,27 @@ const EX = {
   test_plank:   { n: "Test: plank hold", m: "test", unit: "secs", countUp: true, cue: "Front plank on forearms. Start the clock, hold with good form, stop when your hips sag or back complains." }
 };
 
+/* YouTube search phrases for "Watch how"; anything not listed searches by its name */
+const VIDEO_Q = {
+  push_wall: "wall push up", push_worktop: "incline push up kitchen counter", push_stairs: "incline push up on stairs",
+  push_knee: "knee push up", push_full: "push up", push_tempo: "slow tempo push up",
+  pull_door1: "doorframe row", pull_door2: "doorframe row", pull_door3: "doorframe row slow", pull_door4: "single arm doorframe row",
+  legs_sts: "sit to stand exercise", legs_chair: "box squat to chair", legs_air: "bodyweight squat", legs_split: "split squat bodyweight",
+  legs_lunge: "reverse lunge", legs_tempo: "tempo bodyweight squat", front_knee: "knee plank", front_plank: "forearm plank",
+  front_taps: "plank shoulder taps", side_knee: "modified side plank knees", side_full: "side plank",
+  deadbug: "dead bug exercise", birddog: "bird dog exercise", bridge: "glute bridge", calf: "standing calf raise bodyweight",
+  ytraise: "prone Y T raise", march_fast: "fast march in place exercise", reach_squat: "squat to overhead reach",
+  march: "march on the spot warm up", catcow: "cat cow stretch", hipcircles: "standing hip circles", openbook: "open book stretch",
+  armcircles: "arm circles warm up", hipflexor: "half kneeling hip flexor stretch", hamstring: "towel hamstring stretch lying",
+  chest: "doorway chest stretch", threadneedle: "thread the needle stretch", kneehug: "knees to chest stretch", childs: "child's pose",
+  test_worktop: "incline push up kitchen counter", test_full: "push up", test_sts: "sit to stand exercise", test_plank: "forearm plank"
+};
+
 /* Ladders in order, used by the progression engine */
 const LADDERS = {
   push:  ["push_wall", "push_worktop", "push_stairs", "push_knee", "push_full", "push_tempo"],
   pull:  ["pull_door1", "pull_door2", "pull_door3", "pull_door4"],
-  legs:  ["legs_sts", "legs_chair", "legs_air", "legs_split", "legs_tempo"],
+  legs:  ["legs_sts", "legs_chair", "legs_air", "legs_split", "legs_lunge", "legs_tempo"],
   front: ["front_knee", "front_plank", "front_taps"],
   side:  ["side_knee", "side_full"]
 };
@@ -98,7 +117,7 @@ const CYCLE = ["A", "WALK", "B", "WALK", "C", "LONG", "MOB"];
 const SESSION_INFO = {
   TEST: { name: "Fitness test", short: "Test" },
   A:    { name: "Strength A · push and legs", short: "Strength A" },
-  B:    { name: "Strength B · pull and legs", short: "Strength B" },
+  B:    { name: "Strength B · pull and push", short: "Strength B" },
   C:    { name: "PT circuit", short: "Circuit" },
   WALK: { name: "Brisk walk and mobility", short: "Walk" },
   LONG: { name: "Long walk", short: "Long walk" },
@@ -180,4 +199,4 @@ const RED_FLAGS_GP = [
   "It's coming from the top of your back, between the shoulders"
 ];
 
-if (typeof module !== "undefined") module.exports = { EX, LADDERS, FAMILY_NAMES, LEVEL_RULES, WEEKS, ROUND_REST, CYCLE, SESSION_INFO, WARMUP, COOLDOWN, MOBILITY_FLOW, SWAPS, AREA_NAMES, FOODS, HABITS, PARQ, RED_FLAGS_AE, RED_FLAGS_111, RED_FLAGS_GP };
+if (typeof module !== "undefined") module.exports = { EX, LADDERS, FAMILY_NAMES, LEVEL_RULES, WEEKS, ROUND_REST, CYCLE, SESSION_INFO, WARMUP, COOLDOWN, MOBILITY_FLOW, SWAPS, AREA_NAMES, FOODS, HABITS, PARQ, RED_FLAGS_AE, RED_FLAGS_111, RED_FLAGS_GP, VIDEO_Q };
