@@ -25,8 +25,8 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: tacticalbody-v1.1.${{ github.run_number }}
-          name: TacticalBody 1.1 (build ${{ github.run_number }})
+          tag_name: tacticalbody-v1.2.${{ github.run_number }}
+          name: TacticalBody 1.2 (build ${{ github.run_number }})
           body: Download TacticalBody.apk on your Android phone and open it to install. Updates install over the top and keep your data.
           files: TacticalBody.apk
           make_latest: true

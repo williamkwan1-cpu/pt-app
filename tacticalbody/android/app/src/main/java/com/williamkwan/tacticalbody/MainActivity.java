@@ -19,7 +19,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); // no screen lock mid-workout
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#0F110E"));
+        web.setBackgroundColor(Color.parseColor("#1F2418"));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);                  // training log is saved in localStorage

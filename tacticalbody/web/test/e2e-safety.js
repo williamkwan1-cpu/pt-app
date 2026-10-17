@@ -11,6 +11,7 @@ const { chromium } = require("playwright"); const path = require("path");
     localStorage.setItem("tacticalbody.v1", JSON.stringify(d)); });
   await p.reload();
   // bad back check-in
+  await p.click('[data-act="start"]');
   for (const [k, v] of [["sleep", 3], ["energy", 3], ["soreness", 3], ["back", 5]]) await p.click(`[data-act="ci"][data-k="${k}"][data-v="${v}"]`);
   await p.click('[data-act="ci-save"]');
   console.log("banner:", (await p.textContent(".banner b")).trim());
@@ -18,10 +19,12 @@ const { chromium } = require("playwright"); const path = require("path");
   await p.screenshot({ path: "shots/16-badback.png" });
   // next day, good check-in, easier button
   await p.clock.runFor(24 * 3600 * 1000); await p.evaluate(() => TB.render());
+  console.log("day2 session:", (await p.textContent(".card.hero h2")).trim());
+  await p.click('[data-act="start"]');
   for (const [k, v] of [["sleep", 4], ["energy", 4], ["soreness", 2], ["back", 2]]) await p.click(`[data-act="ci"][data-k="${k}"][data-v="${v}"]`);
   await p.click('[data-act="ci-save"]');
-  console.log("day2 session:", (await p.textContent(".card.hero h2")).trim(), "chip:", (await p.textContent(".card.hero .chip")).trim());
-  await p.click('[data-act="start"]'); for (let i = 0; i < 5; i++) await p.click('[data-act="m-skip"]');
+  console.log("mission auto-started:", !!(await p.$("#mission")));
+  for (let i = 0; i < 5; i++) await p.click('[data-act="m-skip"]');
   console.log("before easier:", await p.textContent(".exname"));
   await p.click('[data-act="easier"]');
   console.log("after easier:", await p.textContent(".exname"), "| target:", await p.textContent(".reptarget"));

@@ -51,12 +51,27 @@ function weekMinutes() {
 function backAlertNow() { return E.backAlert(Object.entries(db.checkins).map(([date, c]) => ({ date, back: c.back }))); }
 function latestBody() { return db.body.length ? db.body[db.body.length - 1] : { weightKg: db.profile.weightKg, waistCm: db.profile.waistCm }; }
 
+/* ---------- icons ---------- */
+const ICON = {
+  today: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+  fuel: '<svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1.2-3.6 2.4-4.8.3 1.7 1.1 2.6 2.1 2.8C11 9 11 6 12 3z"/></svg>',
+  progress: '<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 7-8"/><path d="M15 7h5v5"/></svg>',
+  profile: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+  skip: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  soundOn: '<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',
+  soundOff: '<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>'
+};
+
 /* ---------- routing ---------- */
 function render() {
   if (!db.onboarded) return renderOnboarding();
   const tab = db.tab || "today";
   let html = `<div class="screen" id="screen">${tab === "today" ? viewToday() : tab === "fuel" ? viewFuel() : tab === "progress" ? viewProgress() : viewProfile()}</div>
-  <nav class="tabs" aria-label="Sections">${[["today", "Today"], ["fuel", "Fuel"], ["progress", "Progress"], ["profile", "Profile"]].map(([k, n]) => `<button data-act="tab" data-v="${k}" aria-current="${tab === k}">${n}</button>`).join("")}</nav>`;
+  <nav class="tabs" aria-label="Sections">${[["today", "Today"], ["fuel", "Fuel"], ["progress", "Progress"], ["profile", "Me"]].map(([k, n]) => `<button data-act="tab" data-v="${k}" aria-current="${tab === k}">${ICON[k]}<span>${n}</span></button>`).join("")}</nav>`;
   app.innerHTML = html;
 }
 
@@ -65,12 +80,12 @@ function renderOnboarding() {
   const s = db.obStep || 0;
   let body = "";
   if (s === 0) {
-    body = `<div class="brand" style="font-size:44px">Tactical<b>Body</b></div>
-    <div class="card hero"><span class="label">Operation 28</span><h2>28 days. No kit.</h2>
+    body = `<div class="daynum" style="font-size:64px;line-height:.9">TacticalBody</div>
+    <div class="card hero"><h2>Operation 28: 28 days, no kit</h2>
       <p>Daily short sessions built for a 48-year-old starting from scratch: strength every other day, brisk walks between, mobility for your back.</p>
       <ul class="exlist">
         <li><span>Day 1</span><span class="t">Baseline test</span></li>
-        <li><span>Days 2–27</span><span class="t">Strength · walk · circuit · mobility</span></li>
+        <li><span>Days 2–27</span><span class="t">Strength, walks, circuits, mobility</span></li>
         <li><span>Day 28</span><span class="t">Retest</span></li>
       </ul>
       <p class="muted small">The app adjusts every session to how you perform and how you feel, and backs off automatically if your back complains.</p>
@@ -79,7 +94,7 @@ function renderOnboarding() {
   } else if (s === 1) {
     const a = db.parq.answers;
     const anyYes = a.some(x => x === true), allAnswered = a.every(x => x !== null);
-    body = `<span class="label">Step 1 of 3 · Readiness</span><h1 class="brand">Health check</h1>
+    body = `<span class="label">Step 1 of 3</span><h1 class="brand">Health check</h1>
     <p class="muted small">Seven questions based on the PAR-Q+ general health section.</p>
     <div class="card" style="gap:0">${window.PARQ.map((q, i) => `<div class="yn"><span class="small">${esc(q)}</span>
       <div class="seg"><button data-act="parq" data-i="${i}" data-v="yes" aria-pressed="${a[i] === true}">Yes</button><button data-act="parq" data-i="${i}" data-v="no" aria-pressed="${a[i] === false}">No</button></div></div>`).join("")}</div>
@@ -88,7 +103,7 @@ function renderOnboarding() {
     <button class="btn primary big" data-act="ob-next" ${!allAnswered || (anyYes && !db.parq.ack) ? "disabled" : ""}>Continue</button>`;
   } else if (s === 2) {
     const p = db.profile;
-    body = `<span class="label">Step 2 of 3 · About you</span><h1 class="brand">Your numbers</h1>
+    body = `<span class="label">Step 2 of 3</span><h1 class="brand">Your numbers</h1>
     <div class="card">
       <div class="grid2">
         <div class="field"><label for="p-age">Age</label><input id="p-age" type="number" inputmode="numeric" value="${p.age}"></div>
@@ -105,7 +120,7 @@ function renderOnboarding() {
     <button class="btn primary big" data-act="ob-next">Continue</button>`;
   } else if (s === 3) {
     const p = db.profile;
-    body = `<span class="label">Step 3 of 3 · Eating window</span><h1 class="brand">Your fast</h1>
+    body = `<span class="label">Step 3 of 3</span><h1 class="brand">Your fast</h1>
     <p class="muted small">You fast from tea time and skip breakfast. Set your eating window and the app counts you in and out.</p>
     <div class="card"><div class="grid2">
       <div class="field"><label for="p-es">First meal</label><input id="p-es" type="time" value="${p.eatStart}"></div>
@@ -136,52 +151,65 @@ function readProfileForm() {
 }
 
 /* ---------- TODAY ---------- */
+const SHORT = { TEST: "Test", A: "Str A", B: "Str B", C: "Circuit", WALK: "Walk", LONG: "Long", MOB: "Mobility" };
+function weekStrip(day) {
+  const wk = E.weekOf(Math.min(day, 28)), first = (wk - 1) * 7 + 1;
+  const st = new Map(db.records.filter(r => r.block === db.block && r.counts).map(r => [r.day, r.status]));
+  let cells = "";
+  for (let d = first; d < first + 7 && d <= 28; d++) {
+    const s = st.get(d);
+    const cls = s === "done" || s === "carried" ? "done" : s === "skipped" ? "skip" : d === day ? "today" : "";
+    cells += `<div class="${cls}" title="Day ${d}"><b>${d}</b><span>${SHORT[E.scheduledType(d)]}</span></div>`;
+  }
+  return `<div class="weekstrip" aria-label="This week">${cells}</div>`;
+}
 function viewToday() {
   const day = dayNow();
   const c = todayCheckin();
   const alert = backAlertNow();
-  let html = `<div class="topbar"><div class="brand">Tactical<b>Body</b></div><span class="label">${day <= 28 ? `Op 28 · Day ${day} · Wk ${E.weekOf(day)}` : "Op 28 complete"}</span></div>`;
-  if (alert === "severe") html += `<div class="banner bad"><b>Back pain rated 5 today.</b><span>Training is switched to gentle recovery. Check the warning signs now.</span><button class="btn danger" data-act="redflags">Check warning signs</button></div>`;
-  else if (alert === "persistent") html += `<div class="banner warn"><b>Back pain 3+ days running.</b><span>Get it assessed by your GP or a physio. Sessions will keep adapting, but don't train through worsening pain.</span><button class="linkbtn" data-act="redflags" style="align-self:flex-start">When to get urgent help</button></div>`;
+  let html = `<div class="topbar"><div class="brand">Tactical<b>Body</b></div></div>`;
+  if (day <= 28) html += `<div class="dayhero"><div class="daynum num" aria-hidden="true">${day}</div><div class="meta"><b>Day ${day} of 28</b><span>Week ${E.weekOf(day)}, block ${db.block}</span></div></div>${weekStrip(day)}`;
+  if (alert === "severe") html += `<div class="banner bad"><b>You rated your back 5 today.</b><span>Training is switched to gentle recovery. Check the warning signs now.</span><button class="btn danger" data-act="redflags">Check warning signs</button></div>`;
+  else if (alert === "persistent") html += `<div class="banner warn"><b>Back pain three days running.</b><span>Get it checked by your GP or a physio. Sessions keep adapting, but don't train through pain that's getting worse.</span><button class="linkbtn" data-act="redflags" style="align-self:flex-start">When to get urgent help</button></div>`;
 
-  if (!c) html += checkinCard();
   if (day > 28) {
-    html += `<div class="card hero"><span class="label">Block ${db.block} complete</span><h2>Operation 28 done</h2><p>Your retest is logged in Progress. Start the next block to keep progressing from your current levels.</p><button class="btn primary big" data-act="next-block">Start block ${db.block + 1}</button></div>`;
+    html += `<div class="card hero"><h2>Operation 28 complete</h2><p class="muted">Your retest is in Progress. Start the next block to keep building from your current levels.</p><button class="btn primary big" data-act="next-block">Start block ${db.block + 1}</button></div>`;
   } else {
     const s = sessionFor(day);
-    const r = c ? E.readiness(c) : null;
     const done = doneToday();
-    html += `<div class="card hero">
-      <div class="row between"><span class="label">Day ${day} mission</span>${c ? `<span class="chip ${s.mode}">${s.mode === "full" ? "Full session" : s.mode === "light" ? "Lighter" : "Recovery"}</span>` : `<span class="chip">Check in first</span>`}</div>
-      <h2>${esc(s.name)}</h2>
-      <span class="mono small muted">~${s.estMins} min${r ? ` · readiness ${r.score}/20` : ""}</span>
-      ${s.deferred ? `<p class="small">Today's ${esc(window.SESSION_INFO[s.scheduled].short)} is on hold. Do this recovery session instead; the programme picks up when you're ready.</p>` : ""}
-      <ul class="exlist">${summaryList(s)}</ul>
-      ${done ? `<p class="small" style="color:var(--ok)">✓ You've trained today. This is tomorrow's mission; you can start it early if you want.</p>` : ""}
-      <button class="btn primary big" data-act="start" ${!c && !done ? "" : ""}>${s.type === "TEST" ? "Start test" : "Start mission"}</button>
+    const moves = summaryList(s);
+    const nMoves = (moves.match(/<li>/g) || []).length;
+    const modeChip = c ? `<span class="chip ${s.mode}">${s.mode === "full" ? "Full session" : s.mode === "light" ? "Lighter today" : "Recovery day"}</span>` : "";
+    const parts = s.name.split(" · ");
+    const focus = parts[1] ? parts[1][0].toUpperCase() + parts[1].slice(1) + ", about " : "About ";
+    html += `<div class="card hero mission">
+      <div class="row between"><h2>${esc(parts[0])}</h2>${modeChip}</div>
+      <p class="sub">${esc(focus)}${s.estMins} minutes</p>
+      ${s.deferred ? `<p class="small">Your ${esc(window.SESSION_INFO[s.scheduled].short)} session is on hold. Do this recovery session instead and the programme picks up when you feel better.</p>` : ""}
+      ${done ? `<p class="small" style="color:var(--ok)">You've trained today. This is tomorrow's session if you want to get ahead.</p>` : ""}
+      <details class="moves"><summary>See the ${nMoves} parts</summary><ul class="exlist">${moves}</ul></details>
+      <button class="btn primary big" data-act="start">${s.type === "TEST" ? "Start the test" : "Start"}</button>
       ${s.type !== "TEST" && !s.deferred ? `<button class="linkbtn" data-act="skip-ask" style="align-self:center">Skip this session</button>` : ""}
       <div id="skip-confirm"></div>
     </div>`;
   }
-  // limitations
-  const active = db.limits.filter(l => l.active);
-  html += `<div class="card"><div class="row between"><h3>Injuries and limits</h3><button class="btn" data-act="adjust">Report a problem</button></div>
-    ${active.length ? `<ul class="exlist">${active.map(l => `<li><span>${esc(window.AREA_NAMES[l.area])} · ${["", "niggle", "sore", "painful"][l.severity]}</span><button class="linkbtn" data-act="resolve" data-id="${l.id}">Resolved</button></li>`).join("")}</ul>` : `<p class="small muted">None. If something hurts, report it and today's session swaps to safer moves.</p>`}</div>`;
-  // activity + fast
   const wm = weekMinutes();
   const f = E.fastingStatus(new Date(), db.profile.eatStart, db.profile.eatEnd);
   html += `<div class="grid2">
-    <div class="card" style="gap:8px"><span class="label">Last 7 days</span><div class="mono" style="font-size:22px">${wm}<span class="muted small"> / 150 min</span></div><div class="bar"><i style="width:${Math.min(100, wm / 1.5)}%"></i></div></div>
-    <button class="card" data-act="tab" data-v="fuel" style="gap:8px;text-align:left"><span class="label">${f.state === "fasting" ? "Fasting" : "Eating window"}</span><div class="mono" style="font-size:22px">${hm(f.minsLeft)}</div><span class="small muted">${f.state === "fasting" ? "until you eat" : "until kitchen closes"}</span></button>
+    <button class="tile" data-act="tab" data-v="fuel"><span class="label">${f.state === "fasting" ? "Fasting" : "Eating window"}</span><div class="big">${hm(f.minsLeft)}</div><span class="small muted">${f.state === "fasting" ? "until you eat" : "until the kitchen closes"}</span></button>
+    <div class="tile"><span class="label">Active minutes, 7 days</span><div class="big">${wm}<small> of 150</small></div><div class="bar"><i style="width:${Math.min(100, wm / 1.5)}%"></i></div></div>
   </div>`;
+  const active = db.limits.filter(l => l.active);
+  html += `<button class="quietrow" data-act="adjust"><span>${active.length ? "Something else hurting?" : "Something hurting?"}</span><b>Report it</b></button>`;
+  if (active.length) html += `<div class="limits">${active.map(l => `<span class="chip recovery">${esc(window.AREA_NAMES[l.area])}, ${["", "niggle", "sore", "painful"][l.severity]} <button data-act="resolve" data-id="${l.id}">Better now</button></span>`).join("")}</div>`;
   return html;
 }
-function checkinCard() {
+function sheetCheckin() {
   const d = window._ci || (window._ci = {});
-  const qs = [["sleep", "Sleep last night", "poor", "great"], ["energy", "Energy", "flat", "high"], ["soreness", "Muscle soreness", "none", "very sore"], ["back", "Lower back", "fine", "bad"]];
-  return `<div class="card"><span class="label">Daily check-in · 30 seconds</span>
+  const qs = [["sleep", "How did you sleep?", "badly", "great"], ["energy", "Energy", "flat", "high"], ["soreness", "Muscle soreness", "none", "very sore"], ["back", "Lower back", "fine", "bad"]];
+  openSheet(`<h2 class="brand">Quick check-in</h2><p class="small muted">Four taps. Today's session is set from your answers.</p>
     ${qs.map(([k, n, lo, hi]) => `<div class="q"><span class="small">${n}</span><div class="seg">${[1, 2, 3, 4, 5].map(v => `<button data-act="ci" data-k="${k}" data-v="${v}" aria-pressed="${d[k] === v}">${v}</button>`).join("")}</div><div class="scale"><span>1 ${lo}</span><span>5 ${hi}</span></div></div>`).join("")}
-    <button class="btn primary" data-act="ci-save" ${qs.every(([k]) => d[k]) ? "" : "disabled"}>Log check-in</button></div>`;
+    <button class="btn primary big" data-act="ci-save" ${qs.every(([k]) => d[k]) ? "" : "disabled"}>Save and start</button>`);
 }
 function summaryList(s) {
   const seen = new Map();
@@ -210,11 +238,11 @@ function viewFuel() {
   const f = db.fuel[dateKey()] || { protein: [], habits: {} };
   const total = f.protein.reduce((a, x) => a + x.p, 0);
   const st = E.fastingStatus(new Date(), db.profile.eatStart, db.profile.eatEnd);
-  return `<div class="topbar"><div class="brand">Fuel</div><span class="label">${fmtDate(dateKey())}</span></div>
-  <div class="card hero"><span class="label">${st.state === "fasting" ? `Fasting · ${st.fastHours} h fast` : "Eating window open"}</span>
+  return `<h1 class="page-title">Fuel</h1>
+  <div class="card hero"><span class="label">${st.state === "fasting" ? `Fasting, ${st.fastHours}-hour fast` : "Eating window open"}</span>
     <div class="bigtime num" id="fast-clock">${hm(st.minsLeft)}</div>
     <span class="small muted">${st.state === "fasting" ? `until your first meal at ${db.profile.eatStart}. Water, black coffee and plain tea are fine.` : `until the kitchen closes at ${db.profile.eatEnd}.`}</span></div>
-  <div class="card"><div class="row between"><h3>Protein</h3><span class="mono">${total} / ${t.protein} g</span></div>
+  <div class="card"><div class="row between"><h3>Protein today</h3><span class="mono" style="color:var(--khaki)">${total} of ${t.protein} g</span></div>
     <div class="bar signal"><i style="width:${Math.min(100, total / t.protein * 100)}%"></i></div>
     <p class="small muted">In a 7-hour window aim for 35–40 g per meal. Tap to add (typical values; check the label for exact figures):</p>
     <div class="foods">${window.FOODS.map((x, i) => `<button data-act="food" data-i="${i}"><span>${esc(x.n)}</span><b>${x.p} g</b></button>`).join("")}</div>
@@ -239,11 +267,11 @@ function viewProgress() {
   const day = dayNow();
   const doneDays = new Map(db.records.filter(r => r.block === db.block && r.counts).map(r => [r.day, r.status]));
   const prog = db.prog;
-  let html = `<div class="topbar"><div class="brand">Progress</div><span class="label">Block ${db.block}</span></div>
+  let html = `<h1 class="page-title">Progress</h1>
   <div class="stats">
-    <div class="stat"><div class="v num">${cmToIn(lb.waistCm)}"</div><div class="k">waist · goal ${cmToIn(p.goalWaistCm)}"</div></div>
-    <div class="stat"><div class="v num">${lb.weightKg}</div><div class="k">kg · checkpoint ${p.goalWeightKg}</div></div>
-    <div class="stat"><div class="v num">${t.whtr != null ? t.whtr : "–"}</div><div class="k">waist ÷ height · under 0.5 is healthy</div></div>
+    <div class="stat"><div class="v num">${cmToIn(lb.waistCm)}"</div><div class="k">Waist, goal ${cmToIn(p.goalWaistCm)}"</div></div>
+    <div class="stat"><div class="v num">${lb.weightKg}</div><div class="k">kg, checkpoint ${p.goalWeightKg}</div></div>
+    <div class="stat"><div class="v num">${t.whtr != null ? t.whtr : "–"}</div><div class="k">Waist to height, under 0.5 is healthy</div></div>
   </div>
   <div class="card"><h3>Weekly measure-in</h3><p class="small muted">Same time each week, ideally morning. Waist at the belly button, relaxed.</p>
     <div class="grid2"><div class="field"><label for="b-w">Weight (kg)</label><input id="b-w" type="number" inputmode="decimal" step="0.1" placeholder="${lb.weightKg}"></div>
@@ -251,7 +279,7 @@ function viewProgress() {
     <button class="btn primary" data-act="body-save">Save measurements</button>
     ${db.body.length ? `<div class="tbl"><table><thead><tr><th>Date</th><th class="r">Weight</th><th class="r">Waist</th></tr></thead><tbody>${db.body.slice().reverse().slice(0, 8).map((b, i, arr) => { const prev = arr[i + 1]; const dw = prev ? +(b.weightKg - prev.weightKg).toFixed(1) : null; const dx = prev ? +(cmToIn(b.waistCm) - cmToIn(prev.waistCm)).toFixed(1) : null; return `<tr><td>${fmtDate(b.date)}</td><td class="r">${b.weightKg} kg${dw ? ` <span class="${dw < 0 ? "up" : "down"}">${dw > 0 ? "+" : ""}${dw}</span>` : ""}</td><td class="r">${cmToIn(b.waistCm)}"${dx ? ` <span class="${dx < 0 ? "up" : "down"}">${dx > 0 ? "+" : ""}${dx}</span>` : ""}</td></tr>`; }).join("")}</tbody></table></div>` : ""}
   </div>
-  <div class="card"><div class="row between"><h3>Operation 28</h3><span class="mono small muted">${Math.min(day - 1, 28)}/28</span></div>
+  <div class="card"><div class="row between"><h3>Operation 28</h3><span class="small muted">${Math.min(day - 1, 28)} of 28 days</span></div>
     <div class="days">${Array.from({ length: 28 }, (_, i) => { const d = i + 1; const st = doneDays.get(d); return `<span class="${st === "done" ? "done" : st === "skipped" ? "skip" : d === day ? "today" : ""}" title="Day ${d}">${d}</span>`; }).join("")}</div>
   </div>`;
   // tests
@@ -262,17 +290,17 @@ function viewProgress() {
       ${rowT("Worktop press-ups", "worktop", "")}${rowT("Full press-ups", "full", "")}${rowT("Sit-to-stand, 60 s", "sts", "")}${rowT("Plank hold", "plank", " s")}</tbody></table></div></div>`;
   }
   if (prog) {
-    html += `<div class="card"><h3>Current levels</h3><ul class="exlist">${Object.keys(window.LADDERS).map(f => { const s = prog[f]; const r = E.rulesFor(f); const ex = window.EX[window.LADDERS[f][s.level - 1]]; const isHold = r === window.LEVEL_RULES.hold; const pct = Math.min(100, (s.target - r.start + r.step) / (r.levelUpAt - r.start + r.step) * 100); return `<li style="flex-direction:column;gap:6px"><div class="row between"><span><span class="label">${esc(window.FAMILY_NAMES[f])} · L${s.level}/${window.LADDERS[f].length}</span><br>${esc(ex.n)}</span><span class="t">${s.target}${isHold ? " s" : " reps"}${ex.perSide ? " each" : ""}</span></div><div class="bar"><i style="width:${pct}%"></i></div></li>`; }).join("")}</ul><p class="small muted">Bars fill towards the next level. 2 good sessions (or 1 easy one) raise a target; 2 missed sessions ease it.</p></div>`;
+    html += `<div class="card"><h3>Current levels</h3><ul class="exlist">${Object.keys(window.LADDERS).map(f => { const s = prog[f]; const r = E.rulesFor(f); const ex = window.EX[window.LADDERS[f][s.level - 1]]; const isHold = r === window.LEVEL_RULES.hold; const pct = Math.min(100, (s.target - r.start + r.step) / (r.levelUpAt - r.start + r.step) * 100); return `<li style="flex-direction:column;gap:6px"><div class="row between"><span><span class="label">${esc(window.FAMILY_NAMES[f])}, level ${s.level} of ${window.LADDERS[f].length}</span><br>${esc(ex.n)}</span><span class="t">${s.target}${isHold ? " s" : " reps"}${ex.perSide ? " each" : ""}</span></div><div class="bar"><i style="width:${pct}%"></i></div></li>`; }).join("")}</ul><p class="small muted">Bars fill towards the next level. 2 good sessions (or 1 easy one) raise a target; 2 missed sessions ease it.</p></div>`;
   }
   const recs = db.records.filter(r => r.status === "done").slice(-6).reverse();
-  if (recs.length) html += `<div class="card"><h3>Recent sessions</h3><ul class="exlist">${recs.map(r => `<li><span>${fmtDate(r.date)} · ${esc(window.SESSION_INFO[r.type].short)}</span><span class="t">${r.minutes} min${r.rpe ? ` · effort ${r.rpe}` : ""}</span></li>`).join("")}</ul></div>`;
+  if (recs.length) html += `<div class="card"><h3>Recent sessions</h3><ul class="exlist">${recs.map(r => `<li><span>${esc(window.SESSION_INFO[r.type].short)}<br><span class="small muted">${fmtDate(r.date)}</span></span><span class="t">${r.minutes} min${r.rpe ? `, effort ${r.rpe}` : ""}</span></li>`).join("")}</ul></div>`;
   return html;
 }
 
 /* ---------- PROFILE ---------- */
 function viewProfile() {
   const p = db.profile, t = E.targets(Object.assign({}, p, latestBody()));
-  return `<div class="topbar"><div class="brand">Profile</div><span class="label">TacticalBody 1.0</span></div>
+  return `<h1 class="page-title">Me</h1>
   <div class="card"><h3>You</h3><div class="grid2">
     <div class="field"><label for="p-age">Age</label><input id="p-age" type="number" value="${p.age}"></div>
     <div class="field"><label for="p-height">Height (cm)</label><input id="p-height" type="number" step="0.1" value="${p.heightCm}"></div>
@@ -297,7 +325,7 @@ function viewProfile() {
 function openSheet(html) { closeSheet(); const b = document.createElement("div"); b.className = "sheet-back"; b.id = "sheet"; b.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; b.addEventListener("click", e => { if (e.target === b) closeSheet(); }); document.body.appendChild(b); }
 function closeSheet() { const s = $("sheet"); if (s) s.remove(); }
 function sheetRedFlags() {
-  openSheet(`<span class="label">Back pain · NHS guidance</span><h2 class="brand">When to get help</h2>
+  openSheet(`<h2 class="brand">Back pain: when to get help</h2><span class="label">From the NHS back pain guidance</span>
   <div class="banner bad"><b>Go to A&E or call 999 if you have back pain and:</b><ul style="margin:0;padding-left:18px">${window.RED_FLAGS_AE.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
   <div class="banner warn"><b>Get an urgent GP appointment or call NHS 111 if:</b><ul style="margin:0;padding-left:18px">${window.RED_FLAGS_111.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
   <div class="banner" style="border:1px solid var(--line)"><b>See a GP if:</b><ul style="margin:0;padding-left:18px">${window.RED_FLAGS_GP.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
@@ -323,8 +351,8 @@ function drawAdjust() {
       preview = out.length ? `Swaps today: ${out.map((x, i) => `<b>${esc(window.EX[x].n)}</b> → <b>${esc(window.EX[inn[i]] ? window.EX[inn[i]].n : "removed")}</b>`).join(", ")}.` : "Today's moves already avoid that area. It will be protected in future sessions.";
     }
   }
-  openSheet(`<span class="label">Adjust training</span><h2 class="brand">Report a problem</h2>
-    <div class="q"><span class="small">Where?</span><div class="seg" style="grid-template-columns:1fr 1fr">${areas.map(([k, n]) => `<button data-act="adj-area" data-v="${k}" aria-pressed="${adj.area === k}" style="font-family:var(--body)">${n}</button>`).join("")}</div></div>
+  openSheet(`<h2 class="brand">Something hurting?</h2><span class="label">Today's session swaps to safer moves straight away.</span>
+    <div class="q"><span class="small">Where?</span><div class="seg" style="grid-template-columns:1fr 1fr">${areas.map(([k, n]) => `<button data-act="adj-area" data-v="${k}" aria-pressed="${adj.area === k}" style="font-family:var(--sans)">${n}</button>`).join("")}</div></div>
     <div class="q"><span class="small">How bad?</span><div class="seg seg3">${[[1, "Niggle"], [2, "Sore, limits some moves"], [3, "Painful, needs rest"]].map(([v, n]) => `<button data-act="adj-sev" data-v="${v}" aria-pressed="${adj.severity === v}">${n}</button>`).join("")}</div></div>
     ${preview ? `<div class="banner warn"><span>${preview}</span></div>` : ""}
     ${adj.area === "lower_back" ? `<button class="linkbtn" data-act="redflags" style="align-self:flex-start">Check back pain warning signs</button>` : ""}
@@ -335,7 +363,7 @@ function drawAdjust() {
 /* ---------- MISSION MODE ---------- */
 let R = null, timer = null, actx = null, wake = null;
 const CIRC = 2 * Math.PI * 88;
-const PHASE = { warm: ["Warm-up", "var(--olive-hi)"], work: ["Work", "var(--signal)"], rest: ["Rest", "var(--rest)"], cool: ["Cool-down", "var(--olive-hi)"], walk: ["Walk", "var(--olive-hi)"], test: ["Test", "var(--signal)"] };
+const PHASE = { warm: ["Warm-up", "var(--olive-hi)"], work: ["Work", "var(--blaze)"], rest: ["Rest", "var(--rest)"], cool: ["Cool-down", "var(--olive-hi)"], walk: ["Walk", "var(--olive-hi)"], test: ["Test", "var(--blaze)"] };
 function beep(freq, dur) { if (!actx || !R || !R.sound) return; try { const o = actx.createOscillator(), g = actx.createGain(); o.type = "square"; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.2, actx.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + dur + 0.02); } catch (e) {} }
 function buzz(p) { try { if (R && R.sound && navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 async function lockScreen() { try { if (navigator.wakeLock) wake = await navigator.wakeLock.request("screen"); } catch (e) { wake = null; } }
@@ -373,13 +401,13 @@ function drawMission() {
   const title = isRest ? (st.long ? "Round rest" : "Rest") : e.n;
   const cue = isRest ? "Breathe through the nose. Get set for the next move." : e.cue;
   const nxt = nextExName(R.idx + 1);
-  const where = `${esc(R.sess.name)}${st.finisher ? " · burn finisher" : st.round ? ` · round ${st.round}/${st.rounds}` : ""}`;
+  const where = `${esc(R.sess.name.split(" · ")[0])}${st.finisher ? ", burn finisher" : st.round ? `, round ${st.round} of ${st.rounds}` : ""}`;
   let center = "";
   if (st.kind === "timed" || st.kind === "hold") {
     center = `<div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--surface2)" stroke-width="11"></circle><circle id="m-arc" cx="100" cy="100" r="88" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${CIRC}" stroke-dashoffset="0"></circle></svg>
       <div class="in"><div class="clock" id="m-clock"></div><div class="clock-sub" id="m-sub">${st.kind === "hold" ? (st.perSide ? `${st.target} s each side` : "hold") : ""}</div></div></div>`;
   } else if (st.kind === "reps") {
-    center = `<div class="repbox"><span class="label">Target</span><div class="reptarget num">${st.target}</div><span class="mono small muted">${st.perSide ? "reps each side" : "reps"}</span>
+    center = `<div class="repbox"><span class="label">Target</span><div class="reptarget num">${st.target}</div><span class="small muted">${st.perSide ? "reps each side" : "reps"}</span>
       <div class="counter"><button data-act="rep-minus" aria-label="One less">−</button><div class="cv num" id="m-reps">${R.reps}</div><button data-act="rep-plus" aria-label="One more">+</button></div>
       <button class="btn primary big" data-act="set-done" style="max-width:320px">Set done</button></div>`;
   } else if (st.kind === "test") {
@@ -390,7 +418,7 @@ function drawMission() {
   }
   const canEasier = (st.kind === "reps" || st.kind === "hold") && st.fam && window.LADDERS[st.fam].indexOf(st.exId) > 0;
   $("m-in").innerHTML = `
-    <div class="m-top"><span class="label" style="max-width:60%">${where}</span><div class="row" style="gap:6px"><button class="btn" data-act="m-sound" style="padding:7px 11px;font-size:13px">${R.sound ? "Sound on" : "Sound off"}</button><button class="btn" data-act="m-end" style="padding:7px 11px;font-size:13px">End</button></div></div>
+    <div class="m-top"><button class="iconbtn" data-act="m-end" aria-label="End mission">${ICON.close}</button><span class="where">${where}</span><button class="iconbtn" data-act="m-sound" aria-label="${R.sound ? "Sound on, tap to mute" : "Sound off, tap to unmute"}">${R.sound ? ICON.soundOn : ICON.soundOff}</button></div>
     <div class="progress"><i style="width:${R.idx / R.steps.length * 100}%"></i></div>
     <div id="m-confirm">${R.confirmEnd ? `<div class="confirm"><b>End this mission?</b><span class="small muted">It won't be logged and today stays open.</span><div class="row"><button class="btn primary" data-act="m-keep">Keep going</button><button class="btn danger" data-act="m-quit">End mission</button></div></div>` : ""}</div>
     <div class="stage">
@@ -402,7 +430,7 @@ function drawMission() {
       ${canEasier ? `<button class="linkbtn" data-act="easier">Too hard? Switch to an easier version</button>` : ""}
       <div class="next">${nxt ? `Up next: <b>${esc(nxt)}</b>` : "Last one"}</div>
     </div>
-    <div class="ctrls"><button class="btn" data-act="m-back">Back</button><button class="btn primary" data-act="m-pause" ${R.running || R.testState === "running" ? "" : "disabled"}>${R.paused ? "Resume" : "Pause"}</button><button class="btn" data-act="m-skip">Skip</button></div>`;
+    <div class="ctrls"><button class="btn" data-act="m-back">${ICON.back}Back</button><button class="btn primary" data-act="m-pause" ${R.running || R.testState === "running" ? "" : "disabled"}>${R.paused ? ICON.play + "Resume" : ICON.pause + "Pause"}</button><button class="btn" data-act="m-skip">Skip${ICON.skip}</button></div>`;
   drawClock();
 }
 function drawClock() {
@@ -482,12 +510,11 @@ function drawDebrief() {
   const famRow = f => {
     const st = s.steps.find(x => x.fam === f && x.phase === "work");
     const ex = window.EX[st.exId];
-    return `<div class="q"><span class="small"><b>${esc(ex.n)}</b> · ${st.target}${ex.m === "hold" ? " s" : " reps"}${ex.perSide ? " each side" : ""}</span>
+    return `<div class="q"><span class="small"><b>${esc(ex.n)}</b>, target ${st.target}${ex.m === "hold" ? " s" : " reps"}${ex.perSide ? " each side" : ""}</span>
       <div class="seg seg3">${[["easy", "Easy"], ["hit", "Hit target"], ["missed", "Missed / form broke"]].map(([v, n]) => `<button data-act="db-res" data-f="${f}" data-v="${v}" aria-pressed="${DB.results[f] === v}">${n}</button>`).join("")}</div></div>`;
   };
   const ready = (!s.debrief.length || s.debrief.every(f => DB.results[f])) && DB.back && (DB.rpe || isTest);
-  $("m-in").innerHTML = `<span class="label">Mission complete · Day ${R.day}</span><h1 class="brand" style="font-size:40px">${esc(s.name)}</h1>
-    <span class="mono small muted">${R.minutes} min</span>
+  $("m-in").innerHTML = `<span class="label">Day ${R.day} done in ${R.minutes} min</span><h1 class="page-title">How did it go?</h1>
     ${isTest ? `<div class="card"><h3>Your results</h3><ul class="exlist">
       <li><span>Worktop press-ups</span><span class="t">${R.tests.worktop ?? "–"}</span></li><li><span>Full press-ups</span><span class="t">${R.tests.full ?? "–"}</span></li>
       <li><span>Sit-to-stand, 60 s</span><span class="t">${R.tests.sts ?? "–"}</span></li><li><span>Plank hold</span><span class="t">${R.tests.plank != null ? R.tests.plank + " s" : "–"}</span></li></ul>
@@ -515,7 +542,7 @@ function saveDebrief() {
   save();
   DB = null; closeMission(); R = null;
   render();
-  toast(changes.length ? changes.join(" · ") : "Logged. Good work.");
+  toast(changes.length ? changes.join(". ") : "Logged. Good work.");
 }
 
 /* ---------- events ---------- */
@@ -533,9 +560,9 @@ document.addEventListener("click", e => {
       if (!db.body.length) db.body.push({ date: dateKey(), weightKg: db.profile.weightKg, waistCm: db.profile.waistCm });
       save(); render(); break;
     case "tab": db.tab = v; save(); render(); window.scrollTo(0, 0); break;
-    case "ci": { window._ci = window._ci || {}; window._ci[b.dataset.k] = +v; render(); break; }
-    case "ci-save": { const c = window._ci; const r = E.readiness(c); db.checkins[dateKey()] = Object.assign({}, c, r); window._ci = {}; save(); render(); toast(r.mode === "full" ? "Good to go: full session" : r.mode === "light" ? "Lighter session today" : "Recovery day: walk and mobility"); break; }
-    case "start": if (!todayCheckin()) { toast("Do today's check-in first"); document.querySelector(".seg button")?.focus(); break; } startMission(); break;
+    case "ci": { window._ci = window._ci || {}; window._ci[b.dataset.k] = +v; sheetCheckin(); break; }
+    case "ci-save": { const c = window._ci; const r = E.readiness(c); db.checkins[dateKey()] = Object.assign({}, c, r); window._ci = {}; save(); closeSheet(); render(); toast(r.mode === "full" ? "Full session today" : r.mode === "light" ? "Lighter session today" : "Recovery day: walk and mobility"); if (r.mode !== "recovery") startMission(); break; }
+    case "start": if (!todayCheckin()) { sheetCheckin(); break; } startMission(); break;
     case "skip-ask": $("skip-confirm").innerHTML = `<div class="confirm"><span class="small">Skip day ${dayNow()}? It's marked as skipped and the programme moves on.</span><div class="row"><button class="btn" data-act="skip-no">Keep it</button><button class="btn danger" data-act="skip-yes">Skip</button></div></div>`; break;
     case "skip-no": $("skip-confirm").innerHTML = ""; break;
     case "skip-yes": { const d = dayNow(); db.records.push({ id: `${db.block}-${d}-${Date.now()}`, block: db.block, day: d, type: E.scheduledType(d), date: dateKey(), status: "skipped", counts: true, minutes: 0, activeMins: 0 }); save(); render(); toast(`Day ${d} skipped`); break; }

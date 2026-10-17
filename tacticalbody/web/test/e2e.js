@@ -26,11 +26,10 @@ const OUT = process.argv[2] || "/tmp";
   await click('[data-act="ob-finish"]');
 
   // ---- day 1: check-in + baseline test
-  const checkin = async (v = [4, 4, 2, 2]) => { const ks = ["sleep", "energy", "soreness", "back"]; for (let i = 0; i < 4; i++) await click(`[data-act="ci"][data-k="${ks[i]}"][data-v="${v[i]}"]`); await click('[data-act="ci-save"]'); };
-  await checkin();
+  const checkin = async (v = [4, 4, 2, 2]) => { await click('[data-act="start"]'); const ks = ["sleep", "energy", "soreness", "back"]; for (let i = 0; i < 4; i++) await click(`[data-act="ci"][data-k="${ks[i]}"][data-v="${v[i]}"]`); await shot("03b-checkin-sheet"); await click('[data-act="ci-save"]'); };
   await shot("03-today-day1");
   log("day1 card:", (await p.textContent(".card.hero h2")).trim());
-  await click('[data-act="start"]');
+  await checkin();
   const stepKind = () => p.evaluate(() => { const ph = document.querySelector(".phase"); return ph ? ph.textContent : null; });
   // skip warm-up (5 steps)
   for (let i = 0; i < 5; i++) await click('[data-act="m-skip"]');
