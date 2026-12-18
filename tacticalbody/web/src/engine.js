@@ -3,10 +3,10 @@
   const D = (typeof require !== "undefined" && typeof module !== "undefined")
     ? require("./data.js")
     : root; // browser: build.py copies the data onto window before this script runs
-  const { EX, LADDERS, LEVEL_RULES, WEEKS, ROUND_REST, CYCLE, SESSION_INFO, WARMUP, COOLDOWN, MOBILITY_FLOW, SWAPS } = D;
+  const { EX, LADDERS, LEVEL_RULES, WEEKS, ROUND_REST, CYCLE, BW_CYCLE, BW_PLAN, SESSION_INFO, WARMUP, COOLDOWN, MOBILITY_FLOW, SWAPS } = D;
 
   const BLOCK_DAYS = 28;
-  const HARD_TYPES = ["A", "B", "C", "TEST"];
+  const HARD_TYPES = ["A", "B", "C", "TEST", ...Object.keys(BW_PLAN)];
 
   function rulesFor(fam) { return EX[LADDERS[fam][0]].m === "hold" ? LEVEL_RULES.hold : LEVEL_RULES.reps; }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -45,9 +45,10 @@
   }
 
   /* ---------- programme calendar ---------- */
-  function scheduledType(day) {
+  function scheduledType(day, plan) {
     if (day === 1 || day === BLOCK_DAYS) return "TEST";
-    return CYCLE[(day - 2) % CYCLE.length];
+    const cycle = plan === "bw" ? BW_CYCLE : CYCLE;
+    return cycle[(day - 2) % cycle.length];
   }
   function weekOf(day) { return clamp(Math.ceil(day / 7), 1, 4); }
 
@@ -126,7 +127,7 @@
     const mode = ctx.mode || "full";
     const week = weekOf(day);
     const W = WEEKS[week];
-    let type = scheduledType(day);
+    let type = scheduledType(day, ctx.plan);
     let deferred = false;
     const severe = (ctx.limits || []).some(l => l.active && l.severity >= 3);
     if (mode === "recovery" || severe) {
@@ -170,6 +171,19 @@
         for (let i = 0; i < 8; i++) steps.push({ kind: "timed", exId: (i % 2 === 0 || kneeLimit) ? "march_fast" : "reach_squat", secs: 30, phase: "work", finisher: true });
       }
       steps.push(...timed(COOLDOWN, "cool"));
+    } else if (BW_PLAN[type]) {
+      const setsFor = n => (light ? Math.max(1, n - 1) : n);
+      const list = [];
+      BW_PLAN[type].forEach(([id, n, target]) => {
+        const e = EX[id], sets = setsFor(n);
+        for (let s = 1; s <= sets; s++) {
+          if (e.m === "hold") list.push({ kind: "hold", exId: id, fam: null, target, secs: target, round: s, rounds: sets, phase: "work" });
+          else list.push({ kind: "reps", exId: id, fam: null, target, perSide: !!e.perSide, round: s, rounds: sets, phase: "work" });
+        }
+      });
+      steps.push(...timed(WARMUP, "warm"));
+      list.forEach((st, i) => { steps.push(st); if (i < list.length - 1) steps.push(rest(restBetween)); });
+      steps.push(...timed(COOLDOWN, "cool"));
     } else if (type === "C") {
       const [work, restS] = W.circuit;
       const rounds = Math.max(1, W.circuitRounds - (light ? 1 : 0));
@@ -206,7 +220,7 @@
       steps.push(...timed(COOLDOWN, "cool"));
     }
     const estSecs = steps.reduce((a, s) => a + (s.secs || (s.kind === "reps" ? (s.perSide ? 50 : 35) : s.kind === "test" ? 75 : 0)), 0);
-    return { day, week, type, scheduled: scheduledType(day), deferred, mode, name: SESSION_INFO[type].name, steps, debrief, estMins: Math.max(1, Math.round(estSecs / 60)) };
+    return { day, week, type, scheduled: scheduledType(day, ctx.plan), deferred, mode, name: SESSION_INFO[type].name, steps, debrief, estMins: Math.max(1, Math.round(estSecs / 60)) };
   }
 
   /* ---------- debrief -> progression ---------- */
@@ -278,6 +292,32 @@
       : { state: "fasting", minsLeft: until(s), fastHours: +((1440 - windowLen) / 60).toFixed(1) };
   }
 
-  const API = { BLOCK_DAYS, initProgFromBaseline, scheduledType, weekOf, currentDay, readiness, backAlert, exerciseFor, buildSession, applyDebrief, targets, fastingStatus, rulesFor };
+  /* ---------- 100 press-up challenge (calendar-based, no progression ladder) ---------- */
+  const CH_RAMP_DAYS = 42, CH_GOAL = 100;
+  const dayNum = k => { const [y, m, d] = k.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+  function addDays(key, n) { return new Date(dayNum(key) + n * 86400000).toISOString().slice(0, 10); }
+  // day 1 is the start date
+  function challengeDay(startKey, key) { return Math.round((dayNum(key) - dayNum(startKey)) / 86400000) + 1; }
+  // rises in a straight line from the starting number on day 1 to 100 on day 42, then holds at 100
+  function pushTarget(day, base) {
+    const b = clamp(Math.round(+base || 1), 1, CH_GOAL);
+    if (b >= CH_GOAL) return CH_GOAL;
+    const frac = clamp((day - 1) / (CH_RAMP_DAYS - 1), 0, 1);
+    return Math.min(CH_GOAL, Math.round(b + (CH_GOAL - b) * frac));
+  }
+  function pushMet(ch, log, key) {
+    const day = challengeDay(ch.start, key);
+    return day >= 1 && (log[key] || 0) >= pushTarget(day, ch.base);
+  }
+  // consecutive days up to today that met their target; today counts once it is met, otherwise the streak runs from yesterday
+  function pushStreak(ch, log, todayKey) {
+    if (!ch) return 0;
+    let d = pushMet(ch, log, todayKey) ? todayKey : addDays(todayKey, -1);
+    let n = 0;
+    while (challengeDay(ch.start, d) >= 1 && pushMet(ch, log, d)) { n++; d = addDays(d, -1); }
+    return n;
+  }
+
+  const API = { BLOCK_DAYS, initProgFromBaseline, scheduledType, weekOf, currentDay, readiness, backAlert, exerciseFor, buildSession, applyDebrief, targets, fastingStatus, rulesFor, addDays, challengeDay, pushTarget, pushMet, pushStreak };
   if (typeof module !== "undefined") module.exports = API; else root.Engine = API;
 })(typeof window !== "undefined" ? window : globalThis);

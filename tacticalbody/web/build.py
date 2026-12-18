@@ -9,7 +9,15 @@ def face(family, pkg, file, weight):
     b64 = base64.b64encode(path.read_bytes()).decode()
     return f'@font-face{{font-family:"{family}";src:url(data:font/woff2;base64,{b64}) format("woff2");font-weight:{weight};font-style:normal;font-display:swap}}'
 
-fonts = "\n".join([
+def fonts_from_existing_build():
+    # Font files are not kept in the repo; reuse the @font-face rules already embedded in the committed app asset.
+    asset = ROOT.parent / "android" / "app" / "src" / "main" / "assets" / "index.html"
+    faces = [ln for ln in asset.read_text().splitlines() if ln.startswith("@font-face")]
+    if len(faces) != 6:
+        raise SystemExit(f"expected 6 embedded font faces in {asset}, found {len(faces)}")
+    return "\n".join(faces)
+
+fonts = fonts_from_existing_build() if not F.exists() else "\n".join([
     face("BSS", "fontsource-big-shoulders-stencil-display-5.3.0", "big-shoulders-stencil-display-latin-800-normal.woff2", 800),
     face("BSS", "fontsource-big-shoulders-stencil-display-5.3.0", "big-shoulders-stencil-display-latin-700-normal.woff2", 700),
     face("PlexMono", "fontsource-ibm-plex-mono-5.3.0", "ibm-plex-mono-latin-500-normal.woff2", 500),
@@ -22,7 +30,7 @@ css = (src / "style.css").read_text()
 data = (src / "data.js").read_text()
 engine = (src / "engine.js").read_text()
 ui = (src / "ui.js").read_text()
-globals_js = "Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE,SESSION_INFO,WARMUP,COOLDOWN,MOBILITY_FLOW,SWAPS,AREA_NAMES,FOODS,HABITS,PARQ,RED_FLAGS_AE,RED_FLAGS_111,RED_FLAGS_GP,VIDEO_Q});"
+globals_js = "Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE,BW_CYCLE,BW_PLAN,SESSION_INFO,WARMUP,COOLDOWN,MOBILITY_FLOW,SWAPS,AREA_NAMES,FOODS,HABITS,PARQ,RED_FLAGS_AE,RED_FLAGS_111,RED_FLAGS_GP,VIDEO_Q});"
 
 html = f"""<!doctype html>
 <html lang="en-GB">

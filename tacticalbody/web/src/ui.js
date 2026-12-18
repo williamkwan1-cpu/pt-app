@@ -20,6 +20,7 @@ function defaults() {
     profile: { age: 48, heightCm: 172.2, weightKg: 68.5, waistCm: 81.3, goalWaistCm: 76.2, goalWeightKg: 65.5, eatStart: "11:00", eatEnd: "18:00" },
     parq: { answers: [null, null, null, null, null, null, null], ack: false },
     block: 1, records: [], prog: null, tests: [], checkins: {}, limits: [], fuel: {},
+    plan: "abc", challenge: null, pushLog: {},
     body: [], tab: "today"
   };
 }
@@ -38,7 +39,7 @@ function dayNow() { return E.currentDay(db.records, db.block); }
 function sessionFor(day, extra) {
   const c = todayCheckin();
   const mode = c ? E.readiness(c).mode : "full";
-  return E.buildSession(day, Object.assign({ prog: progOrDefault(), limits: db.limits, mode, restLong: !!db.profile.restLong }, extra || {}));
+  return E.buildSession(day, Object.assign({ prog: progOrDefault(), limits: db.limits, mode, restLong: !!db.profile.restLong, plan: db.plan }, extra || {}));
 }
 function doneToday() { return db.records.some(r => r.date === dateKey() && r.status === "done"); }
 function weekMinutes() {
@@ -148,10 +149,11 @@ function readProfileForm() {
   if ($("p-es") && $("p-es").value) p.eatStart = $("p-es").value;
   if ($("p-ee") && $("p-ee").value) p.eatEnd = $("p-ee").value;
   if ($("p-rest")) p.restLong = $("p-rest").value === "long";
+  if ($("p-plan")) db.plan = $("p-plan").value;
 }
 
 /* ---------- TODAY ---------- */
-const SHORT = { TEST: "Test", A: "Str A", B: "Str B", C: "Circuit", WALK: "Walk", LONG: "Long", MOB: "Mobility" };
+const SHORT = { TEST: "Test", A: "Str A", B: "Str B", C: "Circuit", WALK: "Walk", LONG: "Long", MOB: "Mobility", BW_CHEST: "Chest", BW_BACK: "Back", BW_SHOULDERS: "Shoulders", BW_ARMS: "Arms", BW_LEGS: "Legs", BW_FULL: "Full" };
 function weekStrip(day) {
   const wk = E.weekOf(Math.min(day, 28)), first = (wk - 1) * 7 + 1;
   const st = new Map(db.records.filter(r => r.block === db.block && r.counts).map(r => [r.day, r.status]));
@@ -159,7 +161,7 @@ function weekStrip(day) {
   for (let d = first; d < first + 7 && d <= 28; d++) {
     const s = st.get(d);
     const cls = s === "done" || s === "carried" ? "done" : s === "skipped" ? "skip" : d === day ? "today" : "";
-    cells += `<div class="${cls}" title="Day ${d}"><b>${d}</b><span>${SHORT[E.scheduledType(d)]}</span></div>`;
+    cells += `<div class="${cls}" title="Day ${d}"><b>${d}</b><span>${SHORT[E.scheduledType(d, db.plan)]}</span></div>`;
   }
   return `<div class="weekstrip" aria-label="This week">${cells}</div>`;
 }
@@ -193,6 +195,7 @@ function viewToday() {
       <div id="skip-confirm"></div>
     </div>`;
   }
+  html += challengeCard();
   const wm = weekMinutes();
   const f = E.fastingStatus(new Date(), db.profile.eatStart, db.profile.eatEnd);
   html += `<div class="grid2">
@@ -203,6 +206,25 @@ function viewToday() {
   html += `<button class="quietrow" data-act="adjust"><span>${active.length ? "Something else hurting?" : "Something hurting?"}</span><b>Report it</b></button>`;
   if (active.length) html += `<div class="limits">${active.map(l => `<span class="chip recovery">${esc(window.AREA_NAMES[l.area])}, ${["", "niggle", "sore", "painful"][l.severity]} <button data-act="resolve" data-id="${l.id}">Better now</button></span>`).join("")}</div>`;
   return html;
+}
+function todayPushTarget(ch) { return E.pushTarget(E.challengeDay(ch.start, dateKey()), ch.base); }
+function challengeCard() {
+  const ch = db.challenge;
+  if (!ch) return `<div class="card"><h3>100 press-up challenge</h3><p class="small muted">Build up to 100 press-ups a day over six weeks, starting from what you can do now. Enter the most you can do in one set.</p><div class="row"><input id="pc-base" type="number" min="1" max="100" inputmode="numeric" aria-label="Most press-ups you can do in one set" placeholder="Most in one set"><button class="btn primary" data-act="pc-start">Start challenge</button></div></div>`;
+  const today = dateKey();
+  const day = E.challengeDay(ch.start, today);
+  const target = todayPushTarget(ch);
+  const logged = db.pushLog[today] || 0;
+  const pct = Math.min(100, Math.round(logged / target * 100));
+  const streak = E.pushStreak(ch, db.pushLog, today);
+  const rising = day <= 42 && ch.base < 100;
+  return `<div class="card"><div class="row between"><h3>100 press-up challenge</h3><span class="chip">Streak ${streak}</span></div>
+    <p class="sub">Today's target: ${target} press-ups</p>
+    <p class="small muted">${rising ? `Day ${day} of 42. The target rises a little each day until it reaches 100.` : "You're on 100 a day. Keep it there."}</p>
+    <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="row"><input id="pc-today" type="number" min="0" max="999" inputmode="numeric" value="${logged || ""}" aria-label="Press-ups done today" placeholder="Today's total"><button class="btn primary" data-act="pc-save">Save today</button></div>
+    <p class="small muted">Log your total for the day, across all sets. Missed days don't reset the schedule.</p>
+    <button class="linkbtn" data-act="pc-stop" style="align-self:flex-start">Stop challenge</button></div>`;
 }
 function sheetCheckin() {
   const d = window._ci || (window._ci = {});
@@ -310,6 +332,7 @@ function viewProfile() {
     <div class="field"><label for="p-ee">Kitchen closes</label><input id="p-ee" type="time" value="${p.eatEnd}"></div>
   </div>
   <div class="field"><label for="p-rest">Rest between exercises</label><select id="p-rest"><option value="std" ${p.restLong ? "" : "selected"}>Standard: 35–45 s, 60 s between rounds</option><option value="long" ${p.restLong ? "selected" : ""}>Longer: 75 s, 90 s between rounds</option></select></div>
+  <div class="field"><label for="p-plan">Training plan</label><select id="p-plan"><option value="abc" ${db.plan === "bw" ? "" : "selected"}>Strength A, B and circuit, with automatic progression</option><option value="bw" ${db.plan === "bw" ? "selected" : ""}>Bodyweight split: one muscle group a day, fixed reps</option></select></div>
   <button class="btn primary" data-act="profile-save">Save</button>
   <p class="small muted">Weight and waist update from your weekly measure-in on the Progress tab. Current: BMI ${t.bmi}, waist-to-height ${t.whtr}, ~${t.kcal.toLocaleString("en-GB")} kcal and ${t.protein} g protein a day.</p></div>
   <div class="card"><h3>Safety</h3><p class="small muted">Stop and get help if you have chest pain, severe breathlessness, dizziness or faintness during exercise.</p><button class="btn" data-act="redflags">Back pain: when to get help</button></div>
@@ -474,7 +497,7 @@ function togglePause() {
 function makeEasier() {
   const st = curStep(); if (!st.fam) return;
   R.easier[st.fam] = (R.easier[st.fam] || 0) + 1;
-  const rebuilt = E.buildSession(R.day, { prog: progOrDefault(), limits: db.limits, mode: R.sess.mode, easier: R.easier, restLong: !!db.profile.restLong });
+  const rebuilt = E.buildSession(R.day, { prog: progOrDefault(), limits: db.limits, mode: R.sess.mode, easier: R.easier, restLong: !!db.profile.restLong, plan: db.plan });
   if (rebuilt.steps.length === R.steps.length) {
     for (let j = R.idx; j < R.steps.length; j++) R.steps[j] = rebuilt.steps[j];
     R.sess.easierUsed = Object.assign(R.sess.easierUsed || {}, { [st.fam]: true });
@@ -565,8 +588,11 @@ document.addEventListener("click", e => {
     case "start": if (!todayCheckin()) { sheetCheckin(); break; } startMission(); break;
     case "skip-ask": $("skip-confirm").innerHTML = `<div class="confirm"><span class="small">Skip day ${dayNow()}? It's marked as skipped and the programme moves on.</span><div class="row"><button class="btn" data-act="skip-no">Keep it</button><button class="btn danger" data-act="skip-yes">Skip</button></div></div>`; break;
     case "skip-no": $("skip-confirm").innerHTML = ""; break;
-    case "skip-yes": { const d = dayNow(); db.records.push({ id: `${db.block}-${d}-${Date.now()}`, block: db.block, day: d, type: E.scheduledType(d), date: dateKey(), status: "skipped", counts: true, minutes: 0, activeMins: 0 }); save(); render(); toast(`Day ${d} skipped`); break; }
+    case "skip-yes": { const d = dayNow(); db.records.push({ id: `${db.block}-${d}-${Date.now()}`, block: db.block, day: d, type: E.scheduledType(d, db.plan), date: dateKey(), status: "skipped", counts: true, minutes: 0, activeMins: 0 }); save(); render(); toast(`Day ${d} skipped`); break; }
     case "next-block": db.block += 1; db.records.push({ id: `${db.block}-1-carry`, block: db.block, day: 1, type: "TEST", date: dateKey(), status: "carried", counts: true, minutes: 0, activeMins: 0 }); save(); render(); toast(`Block ${db.block} started from your current levels`); break;
+    case "pc-start": { const b = parseInt(($("pc-base") || {}).value, 10); if (!(b >= 1 && b <= 100)) { toast("Enter a number from 1 to 100"); break; } db.challenge = { start: dateKey(), base: b }; save(); render(); toast(`Challenge started. Today's target is ${E.pushTarget(1, b)}`); break; }
+    case "pc-save": { const n = parseInt($("pc-today").value, 10); if (!(n >= 0 && n <= 999)) { toast("Enter your press-ups for today"); break; } db.pushLog[dateKey()] = n; save(); render(); toast(n >= todayPushTarget(db.challenge) ? "Target hit. Good work." : "Saved. Keep going tomorrow."); break; }
+    case "pc-stop": db.challenge = null; save(); render(); toast("Challenge stopped. Your log is kept."); break;
     case "adjust": sheetAdjust(); break;
     case "adj-area": adj.area = v; drawAdjust(); break;
     case "adj-sev": adj.severity = +v; drawAdjust(); break;

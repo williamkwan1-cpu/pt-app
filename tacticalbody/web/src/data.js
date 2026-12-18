@@ -2,6 +2,28 @@
    No kit. Back-friendly by default (no sit-ups, no flutter kicks, no jumping). */
 
 const EX = {
+  /* ---- bodyweight split (fixed sets and reps, no progression ladder) ---- */
+  bw_pushup:   { n: "Press-up", m: "reps", cue: "Hands under your shoulders, body in one straight line. Lower until your chest nearly touches the floor, then press up. Use the worktop version if this is too hard.", stress: ["shoulders", "wrists", "lower_back"] },
+  bw_wide:     { n: "Wide press-up", m: "reps", cue: "Hands wider than your shoulders, elbows out. Lower to a fist from the floor.", stress: ["shoulders", "wrists"] },
+  bw_decline:  { n: "Decline press-up", m: "reps", cue: "Feet raised on a sofa or bed, hands on the floor under your shoulders. Keep the body straight.", stress: ["shoulders", "wrists", "lower_back"] },
+  bw_towelrow: { n: "Towel doorframe row", m: "reps", cue: "Loop a towel around a sturdy doorknob or bar. Lean back on straight arms and pull your chest to your hands. Keep the body straight.", stress: ["shoulders"] },
+  bw_tablerow: { n: "Table row", m: "reps", cue: "Lie under a sturdy table, grip its edge and pull your chest up to it. Keep the body straight. Check the table won't tip.", stress: ["shoulders", "lower_back"] },
+  bw_onearm:   { n: "One-arm towel row", m: "reps", perSide: true, cue: "One hand on the towel, lean back and pull without twisting. Reps are per side.", stress: ["shoulders"] },
+  bw_superman: { n: "Superman lift", m: "reps", cue: "Lie face down and lift arms and legs a few centimetres. Lift only as far as is comfortable and lower slowly.", stress: ["lower_back"] },
+  bw_pike:     { n: "Pike press-up", m: "reps", cue: "Hips high, hands shoulder-width apart. Lower the top of your head towards the floor between your hands, then press up.", stress: ["shoulders", "wrists"] },
+  bw_yt:       { n: "Y-T raise", m: "reps", cue: "Lie face down. Move the arms in a Y, then a T, with thumbs up. Small, slow movements.", stress: ["shoulders"] },
+  bw_snow:     { n: "Reverse snow angel", m: "reps", cue: "Lie face down, forehead on the floor. Sweep the arms out and up like a snow angel, keeping the chest down.", stress: ["shoulders"] },
+  bw_diamond:  { n: "Diamond press-up", m: "reps", cue: "Hands together under your chest in a diamond shape. Lower slowly and press up through the triceps. Kneel if needed.", stress: ["shoulders", "wrists"] },
+  bw_chairdip: { n: "Chair dip", m: "reps", cue: "Hands on the edge of a sturdy chair behind you, legs bent. Lower until your elbows are at about 90 degrees, then press up. Put the chair against a wall so it can't slide.", stress: ["shoulders"] },
+  bw_towelcurl:{ n: "Towel curl", m: "reps", cue: "Stand on the middle of a towel and hold both ends. Curl your hands up towards your shoulders, elbows by your sides.", stress: [] },
+  bw_splitsq:  { n: "Split squat", m: "reps", perSide: true, cue: "Staggered stance, one hand on a wall for balance. Lower the back knee towards the floor. Reps are per side.", stress: ["knees"] },
+  bw_stepup:   { n: "Step-up", m: "reps", perSide: true, cue: "Step onto a low, sturdy step, drive through the front heel and step back down slowly. Reps are per side.", stress: ["knees"] },
+  bw_glute:    { n: "Single-leg glute bridge", m: "reps", perSide: true, cue: "Lie on your back with one knee bent. Drive your hips up and squeeze the glutes. Reps are per side.", stress: [] },
+  bw_wallsit:  { n: "Wall sit", m: "hold", cue: "Back flat on a wall, knees bent to about 90 degrees above the ankles. Hold.", stress: ["knees"] },
+  bw_calf:     { n: "Single-leg calf raise", m: "reps", perSide: true, cue: "Hold a wall, rise onto the ball of one foot and lower slowly. Reps are per side.", stress: [] },
+  bw_airsquat: { n: "Air squat", m: "reps", cue: "Hips back and down to thighs parallel, heels flat, chest up.", stress: ["knees"] },
+  bw_plank:    { n: "Plank", m: "hold", cue: "Forearms on the floor, body in one straight line. Breathe steadily.", stress: [] },
+
   /* ---- warm-up ---- */
   march:      { n: "March on the spot", m: "secs", cue: "Knees to hip height, swing the arms. Build the pace gradually." },
   catcow:     { n: "Cat-cow", m: "secs", cue: "On hands and knees. Slowly round then gently arch the back, only within a comfortable range." },
@@ -72,6 +94,12 @@ const EX = {
 
 /* YouTube search phrases for "Watch how"; anything not listed searches by its name */
 const VIDEO_Q = {
+  bw_pushup: "push up form", bw_wide: "wide push up", bw_decline: "decline push up feet elevated",
+  bw_towelrow: "towel door row", bw_tablerow: "table row bodyweight", bw_onearm: "one arm towel row", bw_superman: "superman back exercise",
+  bw_pike: "pike push up", bw_yt: "prone y t raise", bw_snow: "reverse snow angel",
+  bw_diamond: "diamond push up", bw_chairdip: "chair dips", bw_towelcurl: "towel curl bicep",
+  bw_splitsq: "split squat bodyweight", bw_stepup: "step up exercise", bw_glute: "single leg glute bridge",
+  bw_wallsit: "wall sit", bw_calf: "single leg calf raise", bw_airsquat: "bodyweight squat", bw_plank: "forearm plank",
   push_wall: "wall push up", push_worktop: "incline push up kitchen counter", push_stairs: "incline push up on stairs",
   push_knee: "knee push up", push_full: "push up", push_tempo: "slow tempo push up",
   pull_door1: "doorframe row", pull_door2: "doorframe row", pull_door3: "doorframe row slow", pull_door4: "single arm doorframe row",
@@ -122,7 +150,25 @@ const SESSION_INFO = {
   WALK: { name: "Brisk walk and mobility", short: "Walk" },
   LONG: { name: "Long walk", short: "Long walk" },
   MOB:  { name: "Mobility and recovery", short: "Mobility" },
-  RECOVERY: { name: "Recovery walk and mobility", short: "Recovery" }
+  RECOVERY: { name: "Recovery walk and mobility", short: "Recovery" },
+  BW_CHEST:     { name: "Bodyweight · chest and triceps", short: "BW chest" },
+  BW_BACK:      { name: "Bodyweight · back and pull", short: "BW back" },
+  BW_SHOULDERS: { name: "Bodyweight · shoulders and posture", short: "BW shoulders" },
+  BW_ARMS:      { name: "Bodyweight · arms and core", short: "BW arms" },
+  BW_LEGS:      { name: "Bodyweight · legs and calves", short: "BW legs" },
+  BW_FULL:      { name: "Bodyweight · full-body circuit", short: "BW full" }
+};
+
+/* Bodyweight split plan: one muscle group a day, then a full-body day and a mobility day.
+   Each entry is [exercise id, sets, reps or seconds for holds]. */
+const BW_CYCLE = ["BW_CHEST", "BW_BACK", "BW_SHOULDERS", "BW_ARMS", "BW_LEGS", "BW_FULL", "MOB"];
+const BW_PLAN = {
+  BW_CHEST:     [["bw_pushup", 3, 12], ["bw_wide", 3, 10], ["bw_decline", 3, 8]],
+  BW_BACK:      [["bw_towelrow", 4, 12], ["bw_tablerow", 3, 10], ["bw_onearm", 3, 10], ["bw_superman", 3, 10]],
+  BW_SHOULDERS: [["bw_pike", 4, 10], ["bw_yt", 3, 12], ["bw_snow", 3, 15]],
+  BW_ARMS:      [["bw_diamond", 4, 10], ["bw_chairdip", 3, 12], ["bw_towelcurl", 3, 15]],
+  BW_LEGS:      [["bw_splitsq", 4, 10], ["bw_stepup", 3, 12], ["bw_glute", 3, 15], ["bw_wallsit", 3, 45], ["bw_calf", 4, 20]],
+  BW_FULL:      [["bw_pushup", 3, 10], ["bw_airsquat", 3, 10], ["bw_towelrow", 3, 10], ["bw_plank", 3, 30]]
 };
 
 const WARMUP = [["march", 60], ["catcow", 45], ["hipcircles", 40], ["openbook", 60], ["armcircles", 40]];
@@ -199,4 +245,4 @@ const RED_FLAGS_GP = [
   "It's coming from the top of your back, between the shoulders"
 ];
 
-if (typeof module !== "undefined") module.exports = { EX, LADDERS, FAMILY_NAMES, LEVEL_RULES, WEEKS, ROUND_REST, CYCLE, SESSION_INFO, WARMUP, COOLDOWN, MOBILITY_FLOW, SWAPS, AREA_NAMES, FOODS, HABITS, PARQ, RED_FLAGS_AE, RED_FLAGS_111, RED_FLAGS_GP, VIDEO_Q };
+if (typeof module !== "undefined") module.exports = { EX, LADDERS, FAMILY_NAMES, LEVEL_RULES, WEEKS, ROUND_REST, CYCLE, BW_CYCLE, BW_PLAN, SESSION_INFO, WARMUP, COOLDOWN, MOBILITY_FLOW, SWAPS, AREA_NAMES, FOODS, HABITS, PARQ, RED_FLAGS_AE, RED_FLAGS_111, RED_FLAGS_GP, VIDEO_Q };

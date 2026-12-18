@@ -233,6 +233,28 @@ body.in-mission .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
    No kit. Back-friendly by default (no sit-ups, no flutter kicks, no jumping). */
 
 const EX = {
+  /* ---- bodyweight split (fixed sets and reps, no progression ladder) ---- */
+  bw_pushup:   { n: "Press-up", m: "reps", cue: "Hands under your shoulders, body in one straight line. Lower until your chest nearly touches the floor, then press up. Use the worktop version if this is too hard.", stress: ["shoulders", "wrists", "lower_back"] },
+  bw_wide:     { n: "Wide press-up", m: "reps", cue: "Hands wider than your shoulders, elbows out. Lower to a fist from the floor.", stress: ["shoulders", "wrists"] },
+  bw_decline:  { n: "Decline press-up", m: "reps", cue: "Feet raised on a sofa or bed, hands on the floor under your shoulders. Keep the body straight.", stress: ["shoulders", "wrists", "lower_back"] },
+  bw_towelrow: { n: "Towel doorframe row", m: "reps", cue: "Loop a towel around a sturdy doorknob or bar. Lean back on straight arms and pull your chest to your hands. Keep the body straight.", stress: ["shoulders"] },
+  bw_tablerow: { n: "Table row", m: "reps", cue: "Lie under a sturdy table, grip its edge and pull your chest up to it. Keep the body straight. Check the table won't tip.", stress: ["shoulders", "lower_back"] },
+  bw_onearm:   { n: "One-arm towel row", m: "reps", perSide: true, cue: "One hand on the towel, lean back and pull without twisting. Reps are per side.", stress: ["shoulders"] },
+  bw_superman: { n: "Superman lift", m: "reps", cue: "Lie face down and lift arms and legs a few centimetres. Lift only as far as is comfortable and lower slowly.", stress: ["lower_back"] },
+  bw_pike:     { n: "Pike press-up", m: "reps", cue: "Hips high, hands shoulder-width apart. Lower the top of your head towards the floor between your hands, then press up.", stress: ["shoulders", "wrists"] },
+  bw_yt:       { n: "Y-T raise", m: "reps", cue: "Lie face down. Move the arms in a Y, then a T, with thumbs up. Small, slow movements.", stress: ["shoulders"] },
+  bw_snow:     { n: "Reverse snow angel", m: "reps", cue: "Lie face down, forehead on the floor. Sweep the arms out and up like a snow angel, keeping the chest down.", stress: ["shoulders"] },
+  bw_diamond:  { n: "Diamond press-up", m: "reps", cue: "Hands together under your chest in a diamond shape. Lower slowly and press up through the triceps. Kneel if needed.", stress: ["shoulders", "wrists"] },
+  bw_chairdip: { n: "Chair dip", m: "reps", cue: "Hands on the edge of a sturdy chair behind you, legs bent. Lower until your elbows are at about 90 degrees, then press up. Put the chair against a wall so it can't slide.", stress: ["shoulders"] },
+  bw_towelcurl:{ n: "Towel curl", m: "reps", cue: "Stand on the middle of a towel and hold both ends. Curl your hands up towards your shoulders, elbows by your sides.", stress: [] },
+  bw_splitsq:  { n: "Split squat", m: "reps", perSide: true, cue: "Staggered stance, one hand on a wall for balance. Lower the back knee towards the floor. Reps are per side.", stress: ["knees"] },
+  bw_stepup:   { n: "Step-up", m: "reps", perSide: true, cue: "Step onto a low, sturdy step, drive through the front heel and step back down slowly. Reps are per side.", stress: ["knees"] },
+  bw_glute:    { n: "Single-leg glute bridge", m: "reps", perSide: true, cue: "Lie on your back with one knee bent. Drive your hips up and squeeze the glutes. Reps are per side.", stress: [] },
+  bw_wallsit:  { n: "Wall sit", m: "hold", cue: "Back flat on a wall, knees bent to about 90 degrees above the ankles. Hold.", stress: ["knees"] },
+  bw_calf:     { n: "Single-leg calf raise", m: "reps", perSide: true, cue: "Hold a wall, rise onto the ball of one foot and lower slowly. Reps are per side.", stress: [] },
+  bw_airsquat: { n: "Air squat", m: "reps", cue: "Hips back and down to thighs parallel, heels flat, chest up.", stress: ["knees"] },
+  bw_plank:    { n: "Plank", m: "hold", cue: "Forearms on the floor, body in one straight line. Breathe steadily.", stress: [] },
+
   /* ---- warm-up ---- */
   march:      { n: "March on the spot", m: "secs", cue: "Knees to hip height, swing the arms. Build the pace gradually." },
   catcow:     { n: "Cat-cow", m: "secs", cue: "On hands and knees. Slowly round then gently arch the back, only within a comfortable range." },
@@ -303,6 +325,12 @@ const EX = {
 
 /* YouTube search phrases for "Watch how"; anything not listed searches by its name */
 const VIDEO_Q = {
+  bw_pushup: "push up form", bw_wide: "wide push up", bw_decline: "decline push up feet elevated",
+  bw_towelrow: "towel door row", bw_tablerow: "table row bodyweight", bw_onearm: "one arm towel row", bw_superman: "superman back exercise",
+  bw_pike: "pike push up", bw_yt: "prone y t raise", bw_snow: "reverse snow angel",
+  bw_diamond: "diamond push up", bw_chairdip: "chair dips", bw_towelcurl: "towel curl bicep",
+  bw_splitsq: "split squat bodyweight", bw_stepup: "step up exercise", bw_glute: "single leg glute bridge",
+  bw_wallsit: "wall sit", bw_calf: "single leg calf raise", bw_airsquat: "bodyweight squat", bw_plank: "forearm plank",
   push_wall: "wall push up", push_worktop: "incline push up kitchen counter", push_stairs: "incline push up on stairs",
   push_knee: "knee push up", push_full: "push up", push_tempo: "slow tempo push up",
   pull_door1: "doorframe row", pull_door2: "doorframe row", pull_door3: "doorframe row slow", pull_door4: "single arm doorframe row",
@@ -353,7 +381,25 @@ const SESSION_INFO = {
   WALK: { name: "Brisk walk and mobility", short: "Walk" },
   LONG: { name: "Long walk", short: "Long walk" },
   MOB:  { name: "Mobility and recovery", short: "Mobility" },
-  RECOVERY: { name: "Recovery walk and mobility", short: "Recovery" }
+  RECOVERY: { name: "Recovery walk and mobility", short: "Recovery" },
+  BW_CHEST:     { name: "Bodyweight · chest and triceps", short: "BW chest" },
+  BW_BACK:      { name: "Bodyweight · back and pull", short: "BW back" },
+  BW_SHOULDERS: { name: "Bodyweight · shoulders and posture", short: "BW shoulders" },
+  BW_ARMS:      { name: "Bodyweight · arms and core", short: "BW arms" },
+  BW_LEGS:      { name: "Bodyweight · legs and calves", short: "BW legs" },
+  BW_FULL:      { name: "Bodyweight · full-body circuit", short: "BW full" }
+};
+
+/* Bodyweight split plan: one muscle group a day, then a full-body day and a mobility day.
+   Each entry is [exercise id, sets, reps or seconds for holds]. */
+const BW_CYCLE = ["BW_CHEST", "BW_BACK", "BW_SHOULDERS", "BW_ARMS", "BW_LEGS", "BW_FULL", "MOB"];
+const BW_PLAN = {
+  BW_CHEST:     [["bw_pushup", 3, 12], ["bw_wide", 3, 10], ["bw_decline", 3, 8]],
+  BW_BACK:      [["bw_towelrow", 4, 12], ["bw_tablerow", 3, 10], ["bw_onearm", 3, 10], ["bw_superman", 3, 10]],
+  BW_SHOULDERS: [["bw_pike", 4, 10], ["bw_yt", 3, 12], ["bw_snow", 3, 15]],
+  BW_ARMS:      [["bw_diamond", 4, 10], ["bw_chairdip", 3, 12], ["bw_towelcurl", 3, 15]],
+  BW_LEGS:      [["bw_splitsq", 4, 10], ["bw_stepup", 3, 12], ["bw_glute", 3, 15], ["bw_wallsit", 3, 45], ["bw_calf", 4, 20]],
+  BW_FULL:      [["bw_pushup", 3, 10], ["bw_airsquat", 3, 10], ["bw_towelrow", 3, 10], ["bw_plank", 3, 30]]
 };
 
 const WARMUP = [["march", 60], ["catcow", 45], ["hipcircles", 40], ["openbook", 60], ["armcircles", 40]];
@@ -430,9 +476,9 @@ const RED_FLAGS_GP = [
   "It's coming from the top of your back, between the shoulders"
 ];
 
-if (typeof module !== "undefined") module.exports = { EX, LADDERS, FAMILY_NAMES, LEVEL_RULES, WEEKS, ROUND_REST, CYCLE, SESSION_INFO, WARMUP, COOLDOWN, MOBILITY_FLOW, SWAPS, AREA_NAMES, FOODS, HABITS, PARQ, RED_FLAGS_AE, RED_FLAGS_111, RED_FLAGS_GP, VIDEO_Q };
+if (typeof module !== "undefined") module.exports = { EX, LADDERS, FAMILY_NAMES, LEVEL_RULES, WEEKS, ROUND_REST, CYCLE, BW_CYCLE, BW_PLAN, SESSION_INFO, WARMUP, COOLDOWN, MOBILITY_FLOW, SWAPS, AREA_NAMES, FOODS, HABITS, PARQ, RED_FLAGS_AE, RED_FLAGS_111, RED_FLAGS_GP, VIDEO_Q };
 
-Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE,SESSION_INFO,WARMUP,COOLDOWN,MOBILITY_FLOW,SWAPS,AREA_NAMES,FOODS,HABITS,PARQ,RED_FLAGS_AE,RED_FLAGS_111,RED_FLAGS_GP,VIDEO_Q});
+Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE,BW_CYCLE,BW_PLAN,SESSION_INFO,WARMUP,COOLDOWN,MOBILITY_FLOW,SWAPS,AREA_NAMES,FOODS,HABITS,PARQ,RED_FLAGS_AE,RED_FLAGS_111,RED_FLAGS_GP,VIDEO_Q});
 </script>
 <script>
 /* TacticalBody — progression engine. Pure functions, no DOM. */
@@ -440,10 +486,10 @@ Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE
   const D = (typeof require !== "undefined" && typeof module !== "undefined")
     ? require("./data.js")
     : root; // browser: build.py copies the data onto window before this script runs
-  const { EX, LADDERS, LEVEL_RULES, WEEKS, ROUND_REST, CYCLE, SESSION_INFO, WARMUP, COOLDOWN, MOBILITY_FLOW, SWAPS } = D;
+  const { EX, LADDERS, LEVEL_RULES, WEEKS, ROUND_REST, CYCLE, BW_CYCLE, BW_PLAN, SESSION_INFO, WARMUP, COOLDOWN, MOBILITY_FLOW, SWAPS } = D;
 
   const BLOCK_DAYS = 28;
-  const HARD_TYPES = ["A", "B", "C", "TEST"];
+  const HARD_TYPES = ["A", "B", "C", "TEST", ...Object.keys(BW_PLAN)];
 
   function rulesFor(fam) { return EX[LADDERS[fam][0]].m === "hold" ? LEVEL_RULES.hold : LEVEL_RULES.reps; }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -482,9 +528,10 @@ Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE
   }
 
   /* ---------- programme calendar ---------- */
-  function scheduledType(day) {
+  function scheduledType(day, plan) {
     if (day === 1 || day === BLOCK_DAYS) return "TEST";
-    return CYCLE[(day - 2) % CYCLE.length];
+    const cycle = plan === "bw" ? BW_CYCLE : CYCLE;
+    return cycle[(day - 2) % cycle.length];
   }
   function weekOf(day) { return clamp(Math.ceil(day / 7), 1, 4); }
 
@@ -563,7 +610,7 @@ Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE
     const mode = ctx.mode || "full";
     const week = weekOf(day);
     const W = WEEKS[week];
-    let type = scheduledType(day);
+    let type = scheduledType(day, ctx.plan);
     let deferred = false;
     const severe = (ctx.limits || []).some(l => l.active && l.severity >= 3);
     if (mode === "recovery" || severe) {
@@ -607,6 +654,19 @@ Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE
         for (let i = 0; i < 8; i++) steps.push({ kind: "timed", exId: (i % 2 === 0 || kneeLimit) ? "march_fast" : "reach_squat", secs: 30, phase: "work", finisher: true });
       }
       steps.push(...timed(COOLDOWN, "cool"));
+    } else if (BW_PLAN[type]) {
+      const setsFor = n => (light ? Math.max(1, n - 1) : n);
+      const list = [];
+      BW_PLAN[type].forEach(([id, n, target]) => {
+        const e = EX[id], sets = setsFor(n);
+        for (let s = 1; s <= sets; s++) {
+          if (e.m === "hold") list.push({ kind: "hold", exId: id, fam: null, target, secs: target, round: s, rounds: sets, phase: "work" });
+          else list.push({ kind: "reps", exId: id, fam: null, target, perSide: !!e.perSide, round: s, rounds: sets, phase: "work" });
+        }
+      });
+      steps.push(...timed(WARMUP, "warm"));
+      list.forEach((st, i) => { steps.push(st); if (i < list.length - 1) steps.push(rest(restBetween)); });
+      steps.push(...timed(COOLDOWN, "cool"));
     } else if (type === "C") {
       const [work, restS] = W.circuit;
       const rounds = Math.max(1, W.circuitRounds - (light ? 1 : 0));
@@ -643,7 +703,7 @@ Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE
       steps.push(...timed(COOLDOWN, "cool"));
     }
     const estSecs = steps.reduce((a, s) => a + (s.secs || (s.kind === "reps" ? (s.perSide ? 50 : 35) : s.kind === "test" ? 75 : 0)), 0);
-    return { day, week, type, scheduled: scheduledType(day), deferred, mode, name: SESSION_INFO[type].name, steps, debrief, estMins: Math.max(1, Math.round(estSecs / 60)) };
+    return { day, week, type, scheduled: scheduledType(day, ctx.plan), deferred, mode, name: SESSION_INFO[type].name, steps, debrief, estMins: Math.max(1, Math.round(estSecs / 60)) };
   }
 
   /* ---------- debrief -> progression ---------- */
@@ -715,7 +775,33 @@ Object.assign(window,{EX,LADDERS,FAMILY_NAMES,LEVEL_RULES,WEEKS,ROUND_REST,CYCLE
       : { state: "fasting", minsLeft: until(s), fastHours: +((1440 - windowLen) / 60).toFixed(1) };
   }
 
-  const API = { BLOCK_DAYS, initProgFromBaseline, scheduledType, weekOf, currentDay, readiness, backAlert, exerciseFor, buildSession, applyDebrief, targets, fastingStatus, rulesFor };
+  /* ---------- 100 press-up challenge (calendar-based, no progression ladder) ---------- */
+  const CH_RAMP_DAYS = 42, CH_GOAL = 100;
+  const dayNum = k => { const [y, m, d] = k.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+  function addDays(key, n) { return new Date(dayNum(key) + n * 86400000).toISOString().slice(0, 10); }
+  // day 1 is the start date
+  function challengeDay(startKey, key) { return Math.round((dayNum(key) - dayNum(startKey)) / 86400000) + 1; }
+  // rises in a straight line from the starting number on day 1 to 100 on day 42, then holds at 100
+  function pushTarget(day, base) {
+    const b = clamp(Math.round(+base || 1), 1, CH_GOAL);
+    if (b >= CH_GOAL) return CH_GOAL;
+    const frac = clamp((day - 1) / (CH_RAMP_DAYS - 1), 0, 1);
+    return Math.min(CH_GOAL, Math.round(b + (CH_GOAL - b) * frac));
+  }
+  function pushMet(ch, log, key) {
+    const day = challengeDay(ch.start, key);
+    return day >= 1 && (log[key] || 0) >= pushTarget(day, ch.base);
+  }
+  // consecutive days up to today that met their target; today counts once it is met, otherwise the streak runs from yesterday
+  function pushStreak(ch, log, todayKey) {
+    if (!ch) return 0;
+    let d = pushMet(ch, log, todayKey) ? todayKey : addDays(todayKey, -1);
+    let n = 0;
+    while (challengeDay(ch.start, d) >= 1 && pushMet(ch, log, d)) { n++; d = addDays(d, -1); }
+    return n;
+  }
+
+  const API = { BLOCK_DAYS, initProgFromBaseline, scheduledType, weekOf, currentDay, readiness, backAlert, exerciseFor, buildSession, applyDebrief, targets, fastingStatus, rulesFor, addDays, challengeDay, pushTarget, pushMet, pushStreak };
   if (typeof module !== "undefined") module.exports = API; else root.Engine = API;
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -743,6 +829,7 @@ function defaults() {
     profile: { age: 48, heightCm: 172.2, weightKg: 68.5, waistCm: 81.3, goalWaistCm: 76.2, goalWeightKg: 65.5, eatStart: "11:00", eatEnd: "18:00" },
     parq: { answers: [null, null, null, null, null, null, null], ack: false },
     block: 1, records: [], prog: null, tests: [], checkins: {}, limits: [], fuel: {},
+    plan: "abc", challenge: null, pushLog: {},
     body: [], tab: "today"
   };
 }
@@ -761,7 +848,7 @@ function dayNow() { return E.currentDay(db.records, db.block); }
 function sessionFor(day, extra) {
   const c = todayCheckin();
   const mode = c ? E.readiness(c).mode : "full";
-  return E.buildSession(day, Object.assign({ prog: progOrDefault(), limits: db.limits, mode, restLong: !!db.profile.restLong }, extra || {}));
+  return E.buildSession(day, Object.assign({ prog: progOrDefault(), limits: db.limits, mode, restLong: !!db.profile.restLong, plan: db.plan }, extra || {}));
 }
 function doneToday() { return db.records.some(r => r.date === dateKey() && r.status === "done"); }
 function weekMinutes() {
@@ -871,10 +958,11 @@ function readProfileForm() {
   if ($("p-es") && $("p-es").value) p.eatStart = $("p-es").value;
   if ($("p-ee") && $("p-ee").value) p.eatEnd = $("p-ee").value;
   if ($("p-rest")) p.restLong = $("p-rest").value === "long";
+  if ($("p-plan")) db.plan = $("p-plan").value;
 }
 
 /* ---------- TODAY ---------- */
-const SHORT = { TEST: "Test", A: "Str A", B: "Str B", C: "Circuit", WALK: "Walk", LONG: "Long", MOB: "Mobility" };
+const SHORT = { TEST: "Test", A: "Str A", B: "Str B", C: "Circuit", WALK: "Walk", LONG: "Long", MOB: "Mobility", BW_CHEST: "Chest", BW_BACK: "Back", BW_SHOULDERS: "Shoulders", BW_ARMS: "Arms", BW_LEGS: "Legs", BW_FULL: "Full" };
 function weekStrip(day) {
   const wk = E.weekOf(Math.min(day, 28)), first = (wk - 1) * 7 + 1;
   const st = new Map(db.records.filter(r => r.block === db.block && r.counts).map(r => [r.day, r.status]));
@@ -882,7 +970,7 @@ function weekStrip(day) {
   for (let d = first; d < first + 7 && d <= 28; d++) {
     const s = st.get(d);
     const cls = s === "done" || s === "carried" ? "done" : s === "skipped" ? "skip" : d === day ? "today" : "";
-    cells += `<div class="${cls}" title="Day ${d}"><b>${d}</b><span>${SHORT[E.scheduledType(d)]}</span></div>`;
+    cells += `<div class="${cls}" title="Day ${d}"><b>${d}</b><span>${SHORT[E.scheduledType(d, db.plan)]}</span></div>`;
   }
   return `<div class="weekstrip" aria-label="This week">${cells}</div>`;
 }
@@ -916,6 +1004,7 @@ function viewToday() {
       <div id="skip-confirm"></div>
     </div>`;
   }
+  html += challengeCard();
   const wm = weekMinutes();
   const f = E.fastingStatus(new Date(), db.profile.eatStart, db.profile.eatEnd);
   html += `<div class="grid2">
@@ -926,6 +1015,25 @@ function viewToday() {
   html += `<button class="quietrow" data-act="adjust"><span>${active.length ? "Something else hurting?" : "Something hurting?"}</span><b>Report it</b></button>`;
   if (active.length) html += `<div class="limits">${active.map(l => `<span class="chip recovery">${esc(window.AREA_NAMES[l.area])}, ${["", "niggle", "sore", "painful"][l.severity]} <button data-act="resolve" data-id="${l.id}">Better now</button></span>`).join("")}</div>`;
   return html;
+}
+function todayPushTarget(ch) { return E.pushTarget(E.challengeDay(ch.start, dateKey()), ch.base); }
+function challengeCard() {
+  const ch = db.challenge;
+  if (!ch) return `<div class="card"><h3>100 press-up challenge</h3><p class="small muted">Build up to 100 press-ups a day over six weeks, starting from what you can do now. Enter the most you can do in one set.</p><div class="row"><input id="pc-base" type="number" min="1" max="100" inputmode="numeric" aria-label="Most press-ups you can do in one set" placeholder="Most in one set"><button class="btn primary" data-act="pc-start">Start challenge</button></div></div>`;
+  const today = dateKey();
+  const day = E.challengeDay(ch.start, today);
+  const target = todayPushTarget(ch);
+  const logged = db.pushLog[today] || 0;
+  const pct = Math.min(100, Math.round(logged / target * 100));
+  const streak = E.pushStreak(ch, db.pushLog, today);
+  const rising = day <= 42 && ch.base < 100;
+  return `<div class="card"><div class="row between"><h3>100 press-up challenge</h3><span class="chip">Streak ${streak}</span></div>
+    <p class="sub">Today's target: ${target} press-ups</p>
+    <p class="small muted">${rising ? `Day ${day} of 42. The target rises a little each day until it reaches 100.` : "You're on 100 a day. Keep it there."}</p>
+    <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="row"><input id="pc-today" type="number" min="0" max="999" inputmode="numeric" value="${logged || ""}" aria-label="Press-ups done today" placeholder="Today's total"><button class="btn primary" data-act="pc-save">Save today</button></div>
+    <p class="small muted">Log your total for the day, across all sets. Missed days don't reset the schedule.</p>
+    <button class="linkbtn" data-act="pc-stop" style="align-self:flex-start">Stop challenge</button></div>`;
 }
 function sheetCheckin() {
   const d = window._ci || (window._ci = {});
@@ -1033,6 +1141,7 @@ function viewProfile() {
     <div class="field"><label for="p-ee">Kitchen closes</label><input id="p-ee" type="time" value="${p.eatEnd}"></div>
   </div>
   <div class="field"><label for="p-rest">Rest between exercises</label><select id="p-rest"><option value="std" ${p.restLong ? "" : "selected"}>Standard: 35–45 s, 60 s between rounds</option><option value="long" ${p.restLong ? "selected" : ""}>Longer: 75 s, 90 s between rounds</option></select></div>
+  <div class="field"><label for="p-plan">Training plan</label><select id="p-plan"><option value="abc" ${db.plan === "bw" ? "" : "selected"}>Strength A, B and circuit, with automatic progression</option><option value="bw" ${db.plan === "bw" ? "selected" : ""}>Bodyweight split: one muscle group a day, fixed reps</option></select></div>
   <button class="btn primary" data-act="profile-save">Save</button>
   <p class="small muted">Weight and waist update from your weekly measure-in on the Progress tab. Current: BMI ${t.bmi}, waist-to-height ${t.whtr}, ~${t.kcal.toLocaleString("en-GB")} kcal and ${t.protein} g protein a day.</p></div>
   <div class="card"><h3>Safety</h3><p class="small muted">Stop and get help if you have chest pain, severe breathlessness, dizziness or faintness during exercise.</p><button class="btn" data-act="redflags">Back pain: when to get help</button></div>
@@ -1197,7 +1306,7 @@ function togglePause() {
 function makeEasier() {
   const st = curStep(); if (!st.fam) return;
   R.easier[st.fam] = (R.easier[st.fam] || 0) + 1;
-  const rebuilt = E.buildSession(R.day, { prog: progOrDefault(), limits: db.limits, mode: R.sess.mode, easier: R.easier, restLong: !!db.profile.restLong });
+  const rebuilt = E.buildSession(R.day, { prog: progOrDefault(), limits: db.limits, mode: R.sess.mode, easier: R.easier, restLong: !!db.profile.restLong, plan: db.plan });
   if (rebuilt.steps.length === R.steps.length) {
     for (let j = R.idx; j < R.steps.length; j++) R.steps[j] = rebuilt.steps[j];
     R.sess.easierUsed = Object.assign(R.sess.easierUsed || {}, { [st.fam]: true });
@@ -1288,8 +1397,11 @@ document.addEventListener("click", e => {
     case "start": if (!todayCheckin()) { sheetCheckin(); break; } startMission(); break;
     case "skip-ask": $("skip-confirm").innerHTML = `<div class="confirm"><span class="small">Skip day ${dayNow()}? It's marked as skipped and the programme moves on.</span><div class="row"><button class="btn" data-act="skip-no">Keep it</button><button class="btn danger" data-act="skip-yes">Skip</button></div></div>`; break;
     case "skip-no": $("skip-confirm").innerHTML = ""; break;
-    case "skip-yes": { const d = dayNow(); db.records.push({ id: `${db.block}-${d}-${Date.now()}`, block: db.block, day: d, type: E.scheduledType(d), date: dateKey(), status: "skipped", counts: true, minutes: 0, activeMins: 0 }); save(); render(); toast(`Day ${d} skipped`); break; }
+    case "skip-yes": { const d = dayNow(); db.records.push({ id: `${db.block}-${d}-${Date.now()}`, block: db.block, day: d, type: E.scheduledType(d, db.plan), date: dateKey(), status: "skipped", counts: true, minutes: 0, activeMins: 0 }); save(); render(); toast(`Day ${d} skipped`); break; }
     case "next-block": db.block += 1; db.records.push({ id: `${db.block}-1-carry`, block: db.block, day: 1, type: "TEST", date: dateKey(), status: "carried", counts: true, minutes: 0, activeMins: 0 }); save(); render(); toast(`Block ${db.block} started from your current levels`); break;
+    case "pc-start": { const b = parseInt(($("pc-base") || {}).value, 10); if (!(b >= 1 && b <= 100)) { toast("Enter a number from 1 to 100"); break; } db.challenge = { start: dateKey(), base: b }; save(); render(); toast(`Challenge started. Today's target is ${E.pushTarget(1, b)}`); break; }
+    case "pc-save": { const n = parseInt($("pc-today").value, 10); if (!(n >= 0 && n <= 999)) { toast("Enter your press-ups for today"); break; } db.pushLog[dateKey()] = n; save(); render(); toast(n >= todayPushTarget(db.challenge) ? "Target hit. Good work." : "Saved. Keep going tomorrow."); break; }
+    case "pc-stop": db.challenge = null; save(); render(); toast("Challenge stopped. Your log is kept."); break;
     case "adjust": sheetAdjust(); break;
     case "adj-area": adj.area = v; drawAdjust(); break;
     case "adj-sev": adj.severity = +v; drawAdjust(); break;
