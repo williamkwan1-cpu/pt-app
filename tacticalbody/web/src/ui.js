@@ -165,12 +165,17 @@ function weekStrip(day) {
   }
   return `<div class="weekstrip" aria-label="This week">${cells}</div>`;
 }
+/* progress ring: pct 0-100, label shown big, sub shown small */
+function ring(pct, label, sub, tone) {
+  const p = Math.max(0, Math.min(100, pct)), r = 30, c = 2 * Math.PI * r;
+  return `<div class="ring ${tone || ""}" role="img" aria-label="${esc(label)} ${esc(sub || "")}"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="${r}" class="ring-track"/><circle cx="36" cy="36" r="${r}" class="ring-val" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 36 36)"/></svg><div class="ring-txt"><b>${esc(label)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div></div>`;
+}
 function viewToday() {
   const day = dayNow();
   const c = todayCheckin();
   const alert = backAlertNow();
   let html = `<div class="topbar"><div class="brand">Tactical<b>Body</b></div></div>`;
-  if (day <= 28) html += `<div class="dayhero"><div class="daynum num" aria-hidden="true">${day}</div><div class="meta"><b>Day ${day} of 28</b><span>Week ${E.weekOf(day)}, block ${db.block}</span></div></div>${weekStrip(day)}`;
+  if (day <= 28) html += `<div class="dayhero"><div class="daynum num" aria-hidden="true">${day}</div><div class="meta"><b>Day ${day} of 28</b><span>Week ${E.weekOf(day)}, block ${db.block}</span></div>${ring(day / 28 * 100, Math.round(day / 28 * 100) + "%", "of block", "")}</div>${weekStrip(day)}`;
   if (alert === "severe") html += `<div class="banner bad"><b>You rated your back 5 today.</b><span>Training is switched to gentle recovery. Check the warning signs now.</span><button class="btn danger" data-act="redflags">Check warning signs</button></div>`;
   else if (alert === "persistent") html += `<div class="banner warn"><b>Back pain three days running.</b><span>Get it checked by your GP or a physio. Sessions keep adapting, but don't train through pain that's getting worse.</span><button class="linkbtn" data-act="redflags" style="align-self:flex-start">When to get urgent help</button></div>`;
 
@@ -221,7 +226,7 @@ function challengeCard() {
   return `<div class="card"><div class="row between"><h3>100 press-up challenge</h3><span class="chip">Streak ${streak}</span></div>
     <p class="sub">Today's target: ${target} press-ups</p>
     <p class="small muted">${rising ? `Day ${day} of 42. The target rises a little each day until it reaches 100.` : "You're on 100 a day. Keep it there."}</p>
-    <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="ring-row">${ring(pct, String(logged), "of " + target, "blaze")}<p class="small muted">${logged >= target ? "Target hit today." : `${target - logged} to go today.`}</p></div>
     <div class="row"><input id="pc-today" type="number" min="0" max="999" inputmode="numeric" value="${logged || ""}" aria-label="Press-ups done today" placeholder="Today's total"><button class="btn primary" data-act="pc-save">Save today</button></div>
     <p class="small muted">Log your total for the day, across all sets. Missed days don't reset the schedule.</p>
     <button class="linkbtn" data-act="pc-stop" style="align-self:flex-start">Stop challenge</button></div>`;

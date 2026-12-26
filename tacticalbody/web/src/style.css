@@ -209,3 +209,21 @@ textarea{width:100%;min-height:110px;font-family:ui-monospace,Menlo,Consolas,mon
 body.in-mission .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 @media (max-width:380px){.daynum{font-size:96px}.stat .v{font-size:23px}.foods{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.progress i{transition:none}}
+
+/* ---------- BetterMe-style refresh: rounder cards, progress rings, warmer actions ---------- */
+:root{--r-lg:24px;--r:16px}
+.card{padding:20px;gap:14px}
+.card.hero.mission{background:radial-gradient(120% 90% at 0% 0%,rgba(185,203,126,.22),transparent 60%),var(--surface2)}
+.btn.primary{background:linear-gradient(180deg,#F7A05A,#EC7A2C);box-shadow:0 6px 18px rgba(242,135,58,.28)}
+.dayhero{align-items:center}
+.dayhero .ring{margin-left:auto}
+.ring{position:relative;width:84px;height:84px;flex:none}
+.ring svg{width:100%;height:100%;display:block}
+.ring-track{fill:none;stroke:var(--surface3);stroke-width:7}
+.ring-val{fill:none;stroke:var(--olive-hi);stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .4s ease}
+.ring.blaze .ring-val{stroke:var(--blaze)}
+.ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;text-align:center}
+.ring-txt b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.ring-txt span{font-size:11px;color:var(--muted);margin-top:2px}
+.ring-row{display:flex;align-items:center;gap:16px}
+.ring-row p{flex:1}
