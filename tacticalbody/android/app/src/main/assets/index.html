@@ -245,6 +245,21 @@ body.in-mission .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 .muscles{font-size:14.5px;color:var(--khaki);margin-top:-4px}
 .muscles b{font-weight:600;color:var(--muted)}
 
+/* ---------- whole-app BetterMe-style pass ---------- */
+.tile{border-radius:var(--r-lg);padding:18px;background:linear-gradient(160deg,var(--surface2),var(--surface))}
+.tile .big{font-size:28px}
+.bar{height:10px;background:var(--surface3)}
+.bar i{background:linear-gradient(90deg,var(--olive),var(--olive-hi))}
+.bar.signal i{background:linear-gradient(90deg,#EC7A2C,#F7A05A)}
+.tabs{border-top:0;box-shadow:0 -6px 24px rgba(0,0,0,.25);background:rgba(31,36,24,.92)}
+.tabs button[aria-current="true"]{background:linear-gradient(180deg,rgba(242,135,58,.18),rgba(242,135,58,.06))}
+.tabs button[aria-current="true"] svg{stroke:var(--blaze)}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,#F7A05A,#EC7A2C);color:var(--blaze-ink)}
+.habit{border-radius:16px}
+.quietrow{border-radius:20px}
+.ring-row .ring{width:96px;height:96px}
+.card.hero:not(.mission){background:radial-gradient(120% 90% at 100% 0%,rgba(242,135,58,.14),transparent 60%),var(--surface2)}
+
 </style>
 </head>
 <body>
@@ -1105,7 +1120,7 @@ function viewToday() {
   const f = E.fastingStatus(new Date(), db.profile.eatStart, db.profile.eatEnd);
   html += `<div class="grid2">
     <button class="tile" data-act="tab" data-v="fuel"><span class="label">${f.state === "fasting" ? "Fasting" : "Eating window"}</span><div class="big">${hm(f.minsLeft)}</div><span class="small muted">${f.state === "fasting" ? "until you eat" : "until the kitchen closes"}</span></button>
-    <div class="tile"><span class="label">Active minutes, 7 days</span><div class="big">${wm}<small> of 150</small></div><div class="bar"><i style="width:${Math.min(100, wm / 1.5)}%"></i></div></div>
+    <div class="tile"><span class="label">Active minutes, 7 days</span><div class="ring-row">${ring(wm / 1.5, String(wm), "of 150", "")}</div></div>
   </div>`;
   const active = db.limits.filter(l => l.active);
   html += `<button class="quietrow" data-act="adjust"><span>${active.length ? "Something else hurting?" : "Something hurting?"}</span><b>Report it</b></button>`;
@@ -1170,7 +1185,7 @@ function viewFuel() {
     <div class="bigtime num" id="fast-clock">${hm(st.minsLeft)}</div>
     <span class="small muted">${st.state === "fasting" ? `until your first meal at ${db.profile.eatStart}. Water, black coffee and plain tea are fine.` : `until the kitchen closes at ${db.profile.eatEnd}.`}</span></div>
   <div class="card"><div class="row between"><h3>Protein today</h3><span class="mono" style="color:var(--khaki)">${total} of ${t.protein} g</span></div>
-    <div class="bar signal"><i style="width:${Math.min(100, total / t.protein * 100)}%"></i></div>
+    <div class="ring-row">${ring(total / t.protein * 100, `${Math.round(total / t.protein * 100)}%`, "of target", "blaze")}<p class="small muted">${total >= t.protein ? "Protein target met." : `${t.protein - total} g to go.`}</p></div>
     <p class="small muted">In a 7-hour window aim for 35–40 g per meal. Tap to add (typical values; check the label for exact figures):</p>
     <div class="foods">${window.FOODS.map((x, i) => `<button data-act="food" data-i="${i}"><span>${esc(x.n)}</span><b>${x.p} g</b></button>`).join("")}</div>
     <div class="inline"><input id="f-custom" type="number" inputmode="numeric" placeholder="Other: grams of protein" aria-label="Other protein in grams"><button class="btn" data-act="food-custom">Add</button></div>
@@ -1207,6 +1222,7 @@ function viewProgress() {
     ${db.body.length ? `<div class="tbl"><table><thead><tr><th>Date</th><th class="r">Weight</th><th class="r">Waist</th></tr></thead><tbody>${db.body.slice().reverse().slice(0, 8).map((b, i, arr) => { const prev = arr[i + 1]; const dw = prev ? +(b.weightKg - prev.weightKg).toFixed(1) : null; const dx = prev ? +(cmToIn(b.waistCm) - cmToIn(prev.waistCm)).toFixed(1) : null; return `<tr><td>${fmtDate(b.date)}</td><td class="r">${b.weightKg} kg${dw ? ` <span class="${dw < 0 ? "up" : "down"}">${dw > 0 ? "+" : ""}${dw}</span>` : ""}</td><td class="r">${cmToIn(b.waistCm)}"${dx ? ` <span class="${dx < 0 ? "up" : "down"}">${dx > 0 ? "+" : ""}${dx}</span>` : ""}</td></tr>`; }).join("")}</tbody></table></div>` : ""}
   </div>
   <div class="card"><div class="row between"><h3>Operation 28</h3><span class="small muted">${Math.min(day - 1, 28)} of 28 days</span></div>
+    <div class="ring-row">${ring(Math.min(day - 1, 28) / 28 * 100, String(Math.min(day - 1, 28)), "of 28", "")}<p class="small muted">Keep the streak going to finish the block.</p></div>
     <div class="days">${Array.from({ length: 28 }, (_, i) => { const d = i + 1; const st = doneDays.get(d); return `<span class="${st === "done" ? "done" : st === "skipped" ? "skip" : d === day ? "today" : ""}" title="Day ${d}">${d}</span>`; }).join("")}</div>
   </div>`;
   // tests
