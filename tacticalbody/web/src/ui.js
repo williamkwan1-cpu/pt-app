@@ -454,6 +454,7 @@ function drawMission() {
       ${center}
       <div class="exname">${esc(title)}</div>
       <p class="cue">${esc(cue)}</p>
+      ${!isRest && e.muscles ? `<p class="muscles"><b>Works:</b> ${esc(e.muscles)}</p>` : ""}
       ${!isRest && st.phase !== "walk" ? `<a class="linkbtn" id="m-watch" href="${watchUrl(st.exId)}" target="_blank" rel="noopener">Watch how ↗</a>` : ""}
       ${canEasier ? `<button class="linkbtn" data-act="easier">Too hard? Switch to an easier version</button>` : ""}
       <div class="next">${nxt ? `Up next: <b>${esc(nxt)}</b>` : "Last one"}</div>

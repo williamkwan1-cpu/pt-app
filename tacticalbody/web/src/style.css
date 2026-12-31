@@ -227,3 +227,6 @@ body.in-mission .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 .ring-txt span{font-size:11px;color:var(--muted);margin-top:2px}
 .ring-row{display:flex;align-items:center;gap:16px}
 .ring-row p{flex:1}
+
+.muscles{font-size:14.5px;color:var(--khaki);margin-top:-4px}
+.muscles b{font-weight:600;color:var(--muted)}
